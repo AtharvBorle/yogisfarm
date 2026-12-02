@@ -52,11 +52,11 @@ const FloatingCartBar = () => {
         if (thumbnails.length >= 3) break;
     }
 
-    const displayTotal = pricing && !pricing.loading && pricing.grandTotal > 0
+    const displayTotal = pricing && !pricing.isInitialLoading && pricing.grandTotal > 0
         ? Math.round(pricing.grandTotal)
         : Math.round(cartTotal || 0);
 
-    const shippingCost = pricing && !pricing.loading ? Number(pricing.shipping || 0) : null;
+    const shippingCost = pricing && !pricing.isInitialLoading ? Number(pricing.shipping || 0) : null;
     const deliveryLabel = shippingCost === null
         ? 'Calculating...'
         : shippingCost === 0

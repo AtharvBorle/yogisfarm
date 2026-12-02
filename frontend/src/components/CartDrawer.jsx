@@ -115,7 +115,7 @@ const CartDrawer = () => {
         yogisPoints = null,
         pointsEarned = 0,
         pointsPerOrder = 0,
-        loading: pricingLoading = false
+        isInitialLoading: pricingLoading = false
     } = pricing || {};
 
     const effectiveOfferSum = pricingLoading ? cartTotal : (offerPriceSum || cartTotal);
