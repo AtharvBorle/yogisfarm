@@ -49,41 +49,45 @@ const CartDrawer = () => {
         };
     }, [isCartDrawerOpen, closeCartDrawer]);
 
-    // Fetch recommendations and coupon suggestions lazily when drawer is opened
+    // Pre-fetch recommendations on mount & refresh if empty when drawer opens
     useEffect(() => {
-        if (!isCartDrawerOpen) return;
+        if (!isCartDrawerOpen && recommendedProducts.length > 0) return;
 
         let active = true;
-        api.get('/products?popular=true&limit=10')
-            .then(async (res) => {
-                let list = res.data?.status ? (res.data.products || []) : [];
-                if (list.length < 4) {
-                    const fallbackRes = await api.get('/products?limit=10').catch(() => null);
-                    if (fallbackRes?.data?.status && Array.isArray(fallbackRes.data.products)) {
-                        const existingIds = new Set(list.map(p => p.id));
-                        for (const p of fallbackRes.data.products) {
-                            if (!existingIds.has(p.id)) list.push(p);
+        if (recommendedProducts.length === 0) {
+            api.get('/products?popular=true&limit=10')
+                .then(async (res) => {
+                    let list = res.data?.status ? (res.data.products || []) : [];
+                    if (list.length < 4) {
+                        const fallbackRes = await api.get('/products?limit=10').catch(() => null);
+                        if (fallbackRes?.data?.status && Array.isArray(fallbackRes.data.products)) {
+                            const existingIds = new Set(list.map(p => p.id));
+                            for (const p of fallbackRes.data.products) {
+                                if (!existingIds.has(p.id)) list.push(p);
+                            }
                         }
                     }
-                }
-                if (active) {
-                    setRecommendedProducts(list);
-                }
-            })
-            .catch(() => {});
+                    if (active) {
+                        setRecommendedProducts(list);
+                    }
+                })
+                .catch(() => {});
+        }
 
-        api.get('/coupons/suggestions')
-            .then((res) => {
-                if (active && res.data?.status) {
-                    setCouponSuggestions(res.data.suggestions || []);
-                }
-            })
-            .catch(() => {});
+        if (isCartDrawerOpen) {
+            api.get('/coupons/suggestions')
+                .then((res) => {
+                    if (active && res.data?.status) {
+                        setCouponSuggestions(res.data.suggestions || []);
+                    }
+                })
+                .catch(() => {});
+        }
 
         return () => {
             active = false;
         };
-    }, [isCartDrawerOpen, cartItems.length]);
+    }, [isCartDrawerOpen, cartItems.length, recommendedProducts.length]);
 
     if (!isCartDrawerOpen) return null;
 
@@ -122,11 +126,12 @@ const CartDrawer = () => {
             ? Math.min(100, Math.max(6, Math.round((effectiveOfferSum / shippingThreshold) * 100)))
             : 0;
 
-    // Exclude items whose first stocked variant is already in cart from "You may also like" if possible
+    // Exclude items already in cart from "You may also like" when alternatives exist
     const cartProductIds = new Set(cartItems.map(i => i.productId || i.product?.id));
     const stockedRecommended = recommendedProducts.filter(p => {
         const variants = p.variants || [];
-        return variants.some(v => v.stock > 0);
+        if (variants.length === 0) return (p.stock === undefined || p.stock > 0);
+        return variants.some(v => v.stock === undefined || v.stock > 0);
     });
     const upsellProducts = stockedRecommended.filter(p => !cartProductIds.has(p.id));
     const displayUpsells = (upsellProducts.length > 0 ? upsellProducts : stockedRecommended).slice(0, 6);
@@ -185,6 +190,9 @@ const CartDrawer = () => {
                         box-shadow: -8px 0 32px rgba(0, 0, 0, 0.18);
                         font-family: 'Poppins', sans-serif;
                         animation: cartDrawerSlideIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+                    }
+                    .cart-drawer-scroll > * {
+                        flex-shrink: 0;
                     }
                     .cart-drawer-scroll::-webkit-scrollbar {
                         width: 5px;
@@ -626,63 +634,14 @@ const CartDrawer = () => {
                                     </div>
                                 </div>
 
-                                {/* 3. Dynamic Offers / Coupons / Coins Banner */}
-                                {(coupon && discountAmount > 0) ? (
-                                    <div style={{
-                                        backgroundColor: '#F0FDF4',
-                                        border: '1px dashed #16A34A',
-                                        borderRadius: '10px',
-                                        padding: '11px 14px',
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        gap: '10px'
-                                    }}>
-                                        <Tag size={16} color="#0A6738" style={{ flexShrink: 0 }} />
-                                        <div style={{ fontSize: '12px', color: '#0A6738', lineHeight: '1.35' }}>
-                                            <div style={{ fontWeight: '700' }}>Coupon {coupon.code} applied!</div>
-                                            <div style={{ fontSize: '11px', opacity: 0.9 }}>
-                                                You saved ₹{formatCurrency(discountAmount)} on this order.
-                                            </div>
-                                        </div>
-                                    </div>
-                                ) : couponSuggestions.length > 0 ? (
-                                    <div style={{
-                                        backgroundColor: '#F0FDF4',
-                                        border: '1px dashed #16A34A',
-                                        borderRadius: '10px',
-                                        padding: '11px 14px',
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        gap: '10px'
-                                    }}>
-                                        <Tag size={16} color="#0A6738" style={{ flexShrink: 0 }} />
-                                        <div style={{ fontSize: '12px', color: '#0A6738', lineHeight: '1.35' }}>
-                                            <div style={{ fontWeight: '700' }}>
-                                                Use code {couponSuggestions[0].code}
-                                            </div>
-                                            <div style={{ fontSize: '11px', opacity: 0.9 }}>
-                                                {couponSuggestions[0].message}
-                                            </div>
-                                        </div>
-                                    </div>
-                                ) : null}
-
-                                <EarnCoinsNotice coins={coinsReward} size="sm" />
-                                <RedeemPointsNotice
-                                    yogisPoints={yogisPoints}
-                                    cartTotal={effectiveOfferSum || displayGrandTotal}
-                                    user={user}
-                                    page="cart"
-                                    size="sm"
-                                />
-
-                                {/* 4. You may also like */}
+                                {/* 3. You may also like */}
                                 {displayUpsells.length > 0 && (
                                     <div style={{
                                         backgroundColor: '#FFFFFF',
                                         borderRadius: '12px',
                                         padding: '14px',
-                                        border: '1px solid #EAEAEA'
+                                        border: '1px solid #EAEAEA',
+                                        flexShrink: 0
                                     }}>
                                         <div style={{
                                             display: 'flex',
@@ -724,12 +683,14 @@ const CartDrawer = () => {
                                         >
                                             {displayUpsells.map((prod) => {
                                                 const variants = prod.variants || [];
-                                                const firstVariant = variants.find(v => v.stock > 0) || variants[0];
-                                                if (!firstVariant) return null;
-
-                                                const prodOfferPrice = parseFloat(firstVariant.salePrice || firstVariant.price || 0);
+                                                const firstVariant = variants.find(v => (v.stock ?? 1) > 0) || variants[0] || null;
+                                                const prodOfferPrice = firstVariant
+                                                    ? parseFloat(firstVariant.salePrice || firstVariant.price || 0)
+                                                    : parseFloat(prod.salePrice || prod.price || 0);
+                                                const variantId = firstVariant ? firstVariant.id : null;
+                                                const variantStock = firstVariant?.stock ?? prod.stock ?? 999;
                                                 const existingInCart = cartItems.find(
-                                                    ci => (ci.productId || ci.product?.id) === prod.id && ci.variantId === firstVariant.id
+                                                    ci => (ci.productId || ci.product?.id) === prod.id && (variantId ? ci.variantId === variantId : !ci.variantId)
                                                 );
 
                                                 return (
@@ -821,9 +782,9 @@ const CartDrawer = () => {
                                                                     </span>
                                                                     <button
                                                                         type="button"
-                                                                        onClick={() => existingInCart.quantity < firstVariant.stock && updateQuantity(existingInCart.id, existingInCart.quantity + 1)}
-                                                                        disabled={existingInCart.quantity >= firstVariant.stock}
-                                                                        style={{ border: 'none', background: 'none', color: existingInCart.quantity >= firstVariant.stock ? '#9CA3AF' : '#0A6738', fontWeight: '700', fontSize: '12px', padding: 0, cursor: 'pointer' }}
+                                                                        onClick={() => existingInCart.quantity < variantStock && updateQuantity(existingInCart.id, existingInCart.quantity + 1)}
+                                                                        disabled={existingInCart.quantity >= variantStock}
+                                                                        style={{ border: 'none', background: 'none', color: existingInCart.quantity >= variantStock ? '#9CA3AF' : '#0A6738', fontWeight: '700', fontSize: '12px', padding: 0, cursor: 'pointer' }}
                                                                     >
                                                                         +
                                                                     </button>
@@ -831,7 +792,7 @@ const CartDrawer = () => {
                                                             ) : (
                                                                 <button
                                                                     type="button"
-                                                                    onClick={() => addToCart(prod.id, firstVariant.id, 1)}
+                                                                    onClick={() => addToCart(prod.id, variantId, 1)}
                                                                     style={{
                                                                         backgroundColor: '#FFFFFF',
                                                                         color: '#0A6738',
@@ -855,14 +816,15 @@ const CartDrawer = () => {
                                     </div>
                                 )}
 
-                                {/* 5. Bill Details Card */}
+                                {/* 4. Bill Details Card */}
                                 <div
                                     ref={billDetailsRef}
                                     style={{
                                         backgroundColor: '#FFFFFF',
                                         borderRadius: '12px',
                                         padding: '15px',
-                                        border: '1px solid #EAEAEA'
+                                        border: '1px solid #EAEAEA',
+                                        flexShrink: 0
                                     }}
                                 >
                                     <h6 style={{
@@ -962,6 +924,59 @@ const CartDrawer = () => {
                                         </div>
                                     </div>
                                 </div>
+
+                                {/* 5. Coins, Points & Coupon Info (placed last below To pay) */}
+                                {(coupon && discountAmount > 0) ? (
+                                    <div style={{
+                                        backgroundColor: '#F0FDF4',
+                                        border: '1px dashed #16A34A',
+                                        borderRadius: '10px',
+                                        padding: '11px 14px',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: '10px',
+                                        flexShrink: 0
+                                    }}>
+                                        <Tag size={16} color="#0A6738" style={{ flexShrink: 0 }} />
+                                        <div style={{ fontSize: '12px', color: '#0A6738', lineHeight: '1.35' }}>
+                                            <div style={{ fontWeight: '700' }}>Coupon {coupon.code} applied!</div>
+                                            <div style={{ fontSize: '11px', opacity: 0.9 }}>
+                                                You saved ₹{formatCurrency(discountAmount)} on this order.
+                                            </div>
+                                        </div>
+                                    </div>
+                                ) : couponSuggestions.length > 0 ? (
+                                    <div style={{
+                                        backgroundColor: '#F0FDF4',
+                                        border: '1px dashed #16A34A',
+                                        borderRadius: '10px',
+                                        padding: '11px 14px',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: '10px',
+                                        flexShrink: 0
+                                    }}>
+                                        <Tag size={16} color="#0A6738" style={{ flexShrink: 0 }} />
+                                        <div style={{ fontSize: '12px', color: '#0A6738', lineHeight: '1.35' }}>
+                                            <div style={{ fontWeight: '700' }}>
+                                                Use code {couponSuggestions[0].code}
+                                            </div>
+                                            <div style={{ fontSize: '11px', opacity: 0.9 }}>
+                                                {couponSuggestions[0].message}
+                                            </div>
+                                        </div>
+                                    </div>
+                                ) : null}
+
+                                <EarnCoinsNotice coins={coinsReward} size="sm" style={{ flexShrink: 0 }} />
+                                <RedeemPointsNotice
+                                    yogisPoints={yogisPoints}
+                                    cartTotal={effectiveOfferSum || displayGrandTotal}
+                                    user={user}
+                                    page="cart"
+                                    size="sm"
+                                    style={{ flexShrink: 0 }}
+                                />
                             </>
                         )}
                     </div>
