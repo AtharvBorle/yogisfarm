@@ -14,7 +14,8 @@ router.get('/', async (req, res) => {
       include: {
         product: { include: { category: true, images: true, tax: true } },
         variant: true
-      }
+      },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }]
     });
     res.json({ status: true, items });
   } catch (e) {

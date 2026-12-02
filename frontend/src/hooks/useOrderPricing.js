@@ -43,12 +43,17 @@ const getInitialPointsConfig = async () => {
  */
 export function useOrderPricing(cartItems, couponCode = null, useYogisPoints = false) {
   const [pricing, setPricing] = useState({
+    mrpTotal: 0,
+    productDiscountTotal: 0,
     offerPriceSum: 0,
     subtotalBase: 0,
     totalTax: 0,
     shipping: 0,
+    shippingThreshold: 0,
+    shippingCharge: 0,
     discountAmount: 0,
     grandTotal: 0,
+    orderItems: [],
     coupon: null,
     yogisPointsUsed: 0,
     yogisPointsDiscount: 0,
@@ -79,12 +84,17 @@ export function useOrderPricing(cartItems, couponCode = null, useYogisPoints = f
   useEffect(() => {
     if (!cartItems || cartItems.length === 0) {
       setPricing(prev => ({
+        mrpTotal: 0,
+        productDiscountTotal: 0,
         offerPriceSum: 0,
         subtotalBase: 0,
         totalTax: 0,
         shipping: 0,
+        shippingThreshold: 0,
+        shippingCharge: 0,
         discountAmount: 0,
         grandTotal: 0,
+        orderItems: [],
         coupon: null,
         yogisPointsUsed: 0,
         yogisPointsDiscount: 0,
@@ -105,11 +115,12 @@ export function useOrderPricing(cartItems, couponCode = null, useYogisPoints = f
     api.post('/cart/calculate', { couponCode, useYogisPoints: Boolean(useYogisPoints) })
       .then(res => {
         if (isMounted && res.data.status) {
-          const earned = res.data.pricing.pointsEarned !== undefined 
-            ? res.data.pricing.pointsEarned 
-            : (res.data.pricing.pointsPerOrder || 0);
-          const perOrder = res.data.pricing.pointsPerOrder !== undefined 
-            ? res.data.pricing.pointsPerOrder 
+          const p = res.data.pricing;
+          const earned = p.pointsEarned !== undefined 
+            ? p.pointsEarned 
+            : (p.pointsPerOrder || 0);
+          const perOrder = p.pointsPerOrder !== undefined 
+            ? p.pointsPerOrder 
             : earned;
           
           if (perOrder > 0) {
@@ -120,18 +131,27 @@ export function useOrderPricing(cartItems, couponCode = null, useYogisPoints = f
             }
           }
 
+          const items = p.orderItems || [];
+          const mrpTotal = items.reduce((sum, item) => sum + ((Number(item.mrp) || 0) * (Number(item.quantity) || 0)), 0);
+          const productDiscountTotal = items.reduce((sum, item) => sum + (Number(item.productDiscount) || 0), 0);
+
           setPricing({
-            offerPriceSum: res.data.pricing.offerPriceSum,
-            subtotalBase: res.data.pricing.subtotal,
-            totalTax: res.data.pricing.totalTax,
-            shipping: res.data.pricing.shipping,
-            discountAmount: res.data.pricing.discountAmount,
-            grandTotal: res.data.pricing.grandTotal,
-            coupon: res.data.pricing.coupon,
-            yogisPointsUsed: res.data.pricing.yogisPointsUsed || 0,
-            yogisPointsDiscount: res.data.pricing.yogisPointsDiscount || 0,
-            discountType: res.data.pricing.discountType || null,
-            yogisPoints: res.data.pricing.yogisPoints || null,
+            mrpTotal,
+            productDiscountTotal,
+            offerPriceSum: p.offerPriceSum,
+            subtotalBase: p.subtotal,
+            totalTax: p.totalTax,
+            shipping: p.shipping,
+            shippingThreshold: p.shippingThreshold || 0,
+            shippingCharge: p.shippingCharge || 0,
+            discountAmount: p.discountAmount,
+            grandTotal: p.grandTotal,
+            orderItems: items,
+            coupon: p.coupon,
+            yogisPointsUsed: p.yogisPointsUsed || 0,
+            yogisPointsDiscount: p.yogisPointsDiscount || 0,
+            discountType: p.discountType || null,
+            yogisPoints: p.yogisPoints || null,
             pointsEarned: earned,
             pointsPerOrder: perOrder
           });
