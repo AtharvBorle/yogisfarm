@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import api from '../api';
 import toast from 'react-hot-toast';
+import { useOrderPricing } from '../hooks/useOrderPricing';
 
 const CartContext = createContext();
 
@@ -10,6 +11,10 @@ export const CartProvider = ({ children }) => {
   const [cartItems, setCartItems] = useState([]);
   const [cartCount, setCartCount] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [isCartDrawerOpen, setIsCartDrawerOpen] = useState(false);
+
+  const openCartDrawer = () => setIsCartDrawerOpen(true);
+  const closeCartDrawer = () => setIsCartDrawerOpen(false);
 
   const fetchCart = async () => {
     try {
@@ -55,6 +60,8 @@ export const CartProvider = ({ children }) => {
       const response = await api.put('/cart/update', { cartId, quantity });
       if (response.data.status) {
         await fetchCart();
+      } else if (response.data.message) {
+        toast.error(response.data.message);
       }
     } catch (error) {
       toast.error('Failed to update cart');
@@ -73,14 +80,33 @@ export const CartProvider = ({ children }) => {
     }
   };
 
-  // derived state for cart total
+  // derived state for cart total and total quantity
   const cartTotal = cartItems.reduce((total, item) => {
-    const price = item.variant ? parseFloat(item.variant.salePrice || item.variant.price) : 0;
+    const price = item.variant
+      ? parseFloat(item.variant.salePrice || item.variant.price || 0)
+      : parseFloat(item.product?.salePrice || item.product?.price || 0);
     return total + (price * item.quantity);
   }, 0);
 
+  const totalQuantity = cartItems.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
+  const pricing = useOrderPricing(cartItems);
+
   return (
-    <CartContext.Provider value={{ cartItems, cartCount, loading, cartTotal, fetchCart, addToCart, updateQuantity, removeFromCart }}>
+    <CartContext.Provider value={{
+      cartItems,
+      cartCount,
+      totalQuantity,
+      loading,
+      cartTotal,
+      pricing,
+      isCartDrawerOpen,
+      openCartDrawer,
+      closeCartDrawer,
+      fetchCart,
+      addToCart,
+      updateQuantity,
+      removeFromCart
+    }}>
       {children}
     </CartContext.Provider>
   );

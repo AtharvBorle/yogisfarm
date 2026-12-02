@@ -3,6 +3,8 @@ import React, { useState, useEffect } from 'react';
 import { computeCanonicalUrl, setCanonicalTag } from './utils/canonical';
 import Header from './components/Header';
 import Footer from './components/Footer';
+import FloatingCartBar from './components/FloatingCartBar';
+import CartDrawer from './components/CartDrawer';
 import Home from './pages/Home';
 import Shop from './pages/Shop';
 import Product from './pages/Product';
@@ -150,8 +152,8 @@ function App() {
         </Routes>
       </main>
       {!isHideHeaderFooter && <Footer />}
-      
-
+      {!isHideHeaderFooter && <FloatingCartBar />}
+      {!isHideHeaderFooter && <CartDrawer />}
     </>
   );
 }
