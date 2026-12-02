@@ -63,6 +63,7 @@ export function useOrderPricing(cartItems, couponCode = null, useYogisPoints = f
     pointsPerOrder: cachedPointsConfig?.pointsPerOrder || 0
   });
   const [loading, setLoading] = useState(true);
+  const [hasCalculatedOnce, setHasCalculatedOnce] = useState(false);
   const [lastCalculatedCouponCode, setLastCalculatedCouponCode] = useState(null);
   const [lastCalculatedUsePoints, setLastCalculatedUsePoints] = useState(false);
 
@@ -105,6 +106,7 @@ export function useOrderPricing(cartItems, couponCode = null, useYogisPoints = f
       }));
       setLastCalculatedCouponCode(null);
       setLastCalculatedUsePoints(false);
+      setHasCalculatedOnce(false);
       setLoading(false);
       return;
     }
@@ -155,6 +157,7 @@ export function useOrderPricing(cartItems, couponCode = null, useYogisPoints = f
             pointsEarned: earned,
             pointsPerOrder: perOrder
           });
+          setHasCalculatedOnce(true);
         }
       })
       .catch(console.error)
@@ -170,6 +173,12 @@ export function useOrderPricing(cartItems, couponCode = null, useYogisPoints = f
   }, [cartItems, couponCode, useYogisPoints]);
 
   const isOutofSync = couponCode !== lastCalculatedCouponCode || Boolean(useYogisPoints) !== lastCalculatedUsePoints;
+  const effectiveLoading = loading || isOutofSync;
 
-  return { ...pricing, loading: loading || isOutofSync };
+  return {
+    ...pricing,
+    loading: effectiveLoading,
+    isInitialLoading: effectiveLoading && !hasCalculatedOnce,
+    hasCalculatedOnce
+  };
 }
