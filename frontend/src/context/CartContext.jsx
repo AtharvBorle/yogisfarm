@@ -24,7 +24,8 @@ export const CartProvider = ({ children }) => {
         api.get('/cart/count')
       ]);
       if (cartRes.data.status) {
-        setCartItems(cartRes.data.items);
+        const sortedItems = [...(cartRes.data.items || [])].sort((a, b) => (a.id || 0) - (b.id || 0));
+        setCartItems(sortedItems);
       }
       if (countRes.data.status) {
         setCartCount(countRes.data.count);
@@ -56,14 +57,25 @@ export const CartProvider = ({ children }) => {
   };
 
   const updateQuantity = async (cartId, quantity) => {
+    const previousItems = cartItems;
+    // Optimistically update quantity in-place so UI order and count stay instant and stable
+    if (quantity < 1) {
+      setCartItems(prev => prev.filter(item => item.id !== cartId));
+    } else {
+      setCartItems(prev => prev.map(item => item.id === cartId ? { ...item, quantity } : item));
+    }
     try {
       const response = await api.put('/cart/update', { cartId, quantity });
       if (response.data.status) {
         await fetchCart();
-      } else if (response.data.message) {
-        toast.error(response.data.message);
+      } else {
+        setCartItems(previousItems);
+        if (response.data.message) {
+          toast.error(response.data.message);
+        }
       }
     } catch (error) {
+      setCartItems(previousItems);
       toast.error('Failed to update cart');
     }
   };

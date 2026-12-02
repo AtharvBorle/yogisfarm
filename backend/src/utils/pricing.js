@@ -307,7 +307,8 @@ async function calculateOrderTotals(identifier, type = 'userId', couponCode = nu
   const whereClause = type === 'userId' ? { userId: identifier } : { sessionId: identifier };
   const cartItems = await prisma.cart.findMany({
     where: whereClause,
-    include: { product: { include: { brand: true, tax: true, hsn: true } }, variant: true }
+    include: { product: { include: { brand: true, tax: true, hsn: true } }, variant: true },
+    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }]
   });
 
   if (!cartItems.length) {

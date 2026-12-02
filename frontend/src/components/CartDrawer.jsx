@@ -30,6 +30,14 @@ const CartDrawer = () => {
 
     const [recommendedProducts, setRecommendedProducts] = useState([]);
     const [couponSuggestions, setCouponSuggestions] = useState([]);
+    const [lockedExcludeIds, setLockedExcludeIds] = useState(null);
+    const [prevDrawerOpen, setPrevDrawerOpen] = useState(false);
+
+    // Snapshot cart product IDs on open->close / close->open transition so upsell cards stay stable
+    if (isCartDrawerOpen !== prevDrawerOpen) {
+        setPrevDrawerOpen(isCartDrawerOpen);
+        setLockedExcludeIds(isCartDrawerOpen ? new Set(cartItems.map(i => i.productId || i.product?.id)) : null);
+    }
 
     // Lock body scroll & handle Escape key when drawer is open
     useEffect(() => {
@@ -126,8 +134,8 @@ const CartDrawer = () => {
             ? Math.min(100, Math.max(6, Math.round((effectiveOfferSum / shippingThreshold) * 100)))
             : 0;
 
-    // Exclude items already in cart from "You may also like" when alternatives exist
-    const cartProductIds = new Set(cartItems.map(i => i.productId || i.product?.id));
+    // Exclude items that were already in cart when drawer opened so upsell cards stay stable when adding/updating
+    const cartProductIds = lockedExcludeIds || new Set(cartItems.map(i => i.productId || i.product?.id));
     const stockedRecommended = recommendedProducts.filter(p => {
         const variants = p.variants || [];
         if (variants.length === 0) return (p.stock === undefined || p.stock > 0);
