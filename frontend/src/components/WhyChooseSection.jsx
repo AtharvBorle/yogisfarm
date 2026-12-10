@@ -52,7 +52,26 @@ const PILLARS = [
     }
 ];
 
-const WhyChooseSection = ({ heading = 'Why Families Choose Yogi’s Farms', sectionStyle = { paddingTop: '40px', paddingBottom: '0px' } }) => {
+const DEFAULT_LEFT_PARAGRAPHS = [
+    'Some traditions are worth preserving, especially those that shape the way we prepare our food. For generations, Indian households have followed thoughtful food preparation practices, valuing patience, quality ingredients, and traditional methods.',
+    'Inspired by these time-honoured practices, we bring traditional food essentials into modern kitchens. Through our range of Lakdi Ghana Oil and Stone Ground Whole Wheat Atta, we aim to keep the connection between traditional food preparation and everyday cooking alive.'
+];
+
+const DEFAULT_RIGHT_HEADING = 'Why We Believe in Traditional Food Practices';
+
+const DEFAULT_RIGHT_PARAGRAPHS = [
+    "Traditional food preparation is more than a way of making food; it is a part of India's culinary heritage.",
+    'Methods such as wooden ghana oil extraction and traditional stone grinding have been followed across generations. These practices inspire our approach to the products we offer and remind us of the importance of understanding how everyday food essentials are prepared.',
+    "At Yogi's Farms, we believe these traditional methods deserve a meaningful place in modern households."
+];
+
+const WhyChooseSection = ({
+    heading = 'Why Families Choose Yogi’s Farms',
+    sectionStyle = { paddingTop: '40px', paddingBottom: '0px' },
+    leftParagraphs = DEFAULT_LEFT_PARAGRAPHS,
+    rightHeading = DEFAULT_RIGHT_HEADING,
+    rightParagraphs = DEFAULT_RIGHT_PARAGRAPHS
+}) => {
     return (
         <section className="section-padding" style={sectionStyle}>
             <div style={{ maxWidth: 'var(--yf-container-max)', margin: '0 auto', padding: '0 var(--yf-container-pad)' }}>
@@ -77,28 +96,44 @@ const WhyChooseSection = ({ heading = 'Why Families Choose Yogi’s Farms', sect
                 <div className="row" style={{ marginBottom: '50px' }}>
                     <div className="col-md-5">
                         <div className="why-choose-desc-1" style={{ color: '#0A6738', fontSize: 'clamp(14px, 1.05vw, 17px)', fontWeight: 600, lineHeight: '1.6', fontFamily: 'Poppins, sans-serif' }}>
-                            <p style={{ color: 'inherit', fontSize: 'inherit', fontWeight: 'inherit', lineHeight: 'inherit', fontFamily: 'inherit', marginBottom: '18px' }}>
-                                Some traditions are worth preserving, especially those that shape the way we prepare our food. For generations, Indian households have followed thoughtful food preparation practices, valuing patience, quality ingredients, and traditional methods.
-                            </p>
-                            <p style={{ color: 'inherit', fontSize: 'inherit', fontWeight: 'inherit', lineHeight: 'inherit', fontFamily: 'inherit', marginBottom: '0' }}>
-                                Inspired by these time-honoured practices, we bring traditional food essentials into modern kitchens. Through our range of Lakdi Ghana Oil and Stone Ground Whole Wheat Atta, we aim to keep the connection between traditional food preparation and everyday cooking alive.
-                            </p>
+                            {leftParagraphs.map((text, idx) => (
+                                <p
+                                    key={idx}
+                                    style={{
+                                        color: 'inherit',
+                                        fontSize: 'inherit',
+                                        fontWeight: 'inherit',
+                                        lineHeight: 'inherit',
+                                        fontFamily: 'inherit',
+                                        marginBottom: idx === leftParagraphs.length - 1 ? '0' : '18px'
+                                    }}
+                                >
+                                    {text}
+                                </p>
+                            ))}
                         </div>
                     </div>
                     <div className="col-md-7">
                         <div className="why-choose-desc-2" style={{ color: '#666', fontSize: 'clamp(13px, 0.95vw, 15px)', lineHeight: '1.6', fontFamily: 'Poppins, sans-serif' }}>
-                            <p style={{ color: '#555', fontSize: 'inherit', fontWeight: 700, lineHeight: 'inherit', fontFamily: 'inherit', marginBottom: '12px' }}>
-                                Why We Believe in Traditional Food Practices
-                            </p>
-                            <p style={{ color: 'inherit', fontSize: 'inherit', lineHeight: 'inherit', fontFamily: 'inherit', marginBottom: '12px' }}>
-                                Traditional food preparation is more than a way of making food; it is a part of India&apos;s culinary heritage.
-                            </p>
-                            <p style={{ color: 'inherit', fontSize: 'inherit', lineHeight: 'inherit', fontFamily: 'inherit', marginBottom: '12px' }}>
-                                Methods such as wooden ghana oil extraction and traditional stone grinding have been followed across generations. These practices inspire our approach to the products we offer and remind us of the importance of understanding how everyday food essentials are prepared.
-                            </p>
-                            <p style={{ color: 'inherit', fontSize: 'inherit', lineHeight: 'inherit', fontFamily: 'inherit', marginBottom: '0' }}>
-                                At Yogi&apos;s Farms, we believe these traditional methods deserve a meaningful place in modern households.
-                            </p>
+                            {rightHeading && (
+                                <p style={{ color: '#555', fontSize: 'inherit', fontWeight: 700, lineHeight: 'inherit', fontFamily: 'inherit', marginBottom: '12px' }}>
+                                    {rightHeading}
+                                </p>
+                            )}
+                            {rightParagraphs.map((text, idx) => (
+                                <p
+                                    key={idx}
+                                    style={{
+                                        color: 'inherit',
+                                        fontSize: 'inherit',
+                                        lineHeight: 'inherit',
+                                        fontFamily: 'inherit',
+                                        marginBottom: idx === rightParagraphs.length - 1 ? '0' : '12px'
+                                    }}
+                                >
+                                    {text}
+                                </p>
+                            ))}
                         </div>
                     </div>
                 </div>
