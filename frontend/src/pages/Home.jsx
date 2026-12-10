@@ -1454,14 +1454,12 @@ const Home = () => {
             <WhyChooseSection
                 heading="Why Families Choose Yogi’s Farms"
                 leftParagraphs={[
-                    'Discover the goodness of traditional food practices, thoughtfully brought into modern kitchens. We offer Lakdi Ghana Oil in Pune, along with cold pressed oils and a diverse range of traditionally processed stone-ground flours, including Stone Ground Whole Wheat Atta, Whole Besan Atta, Bajra Atta, Whole Khapli Wheat Atta, and Jowar Atta. Each product is prepared with attention to traditional processing methods and the everyday cooking needs of modern Indian families.',
-                    'From everyday cooking oils to traditionally stone-ground flour, our range brings together familiar kitchen essentials rooted in Indian food traditions. Whether you are preparing everyday rotis, wholesome bhakris, nutritious meals, or traditional recipes, we offer thoughtfully sourced food essentials for your kitchen. We focus on product quality, careful sourcing, and bringing familiar food traditions into everyday meals.'
+                    'Discover the goodness of traditional food practices, thoughtfully brought into modern kitchens. We offer Lakdi Ghana Oil in Pune, along with cold pressed oils and a diverse range of traditionally processed stone-ground flours, including Stone Ground Whole Wheat Atta, Whole Besan Atta, Bajra Atta, Whole Khapli Wheat Atta, and Jowar Atta. Each product is prepared with attention to traditional processing methods and the everyday cooking needs of modern Indian families.'
                 ]}
                 rightHeading={null}
                 rightParagraphs={[
                     "At Yogi's Farms, we believe that good food begins with thoughtful choices. Our approach is inspired by traditional food preparation practices that have been part of Indian kitchens for generations.",
-                    'We pay attention to the details behind the food essentials we offer, from ingredient sourcing to processing and product information. Our collection includes traditional Lakdi Ghana Groundnut Oil and Sunflower Oil, alongside a variety of stone-ground flours such as Whole Wheat Atta, Whole Besan Atta, Bajra Atta, Whole Khapli Wheat Atta, and Jowar Atta. Our aim is to make it easier for families to choose everyday kitchen essentials with confidence.',
-                    "By bringing traditional practices into modern homes, we hope to keep familiar food traditions relevant for today's families. At Yogi's Farms, we bring together traditional food preparation, thoughtfully selected ingredients, and everyday essentials to make traditional Indian food choices a natural part of modern living."
+                    'We pay attention to the details behind the food essentials we offer, from ingredient sourcing to processing and product information. Our collection includes traditional Lakdi Ghana Groundnut Oil and Sunflower Oil, alongside a variety of stone-ground flours such as Whole Wheat Atta, Whole Besan Atta, Bajra Atta, Whole Khapli Wheat Atta, and Jowar Atta. Our aim is to make it easier for families to choose everyday kitchen essentials with confidence.'
                 ]}
             />
 
