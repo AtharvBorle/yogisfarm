@@ -6,7 +6,7 @@ export const ProductCardSkeleton = ({ isMobile }) => {
             <div className="product-cart-wrap skeleton-pulse" style={{ 
                 width: '100%',
                 maxWidth: '180px', 
-                height: '180px', 
+                height: 'auto', 
                 borderRadius: '5.59px', 
                 border: '0.509px solid #EAEAEA', 
                 backgroundColor: '#F7F7F7',
@@ -15,7 +15,7 @@ export const ProductCardSkeleton = ({ isMobile }) => {
                 margin: '0 auto',
                 padding: '3px'
             }}>
-                <div className="skeleton-pulse" style={{ width: '100%', aspectRatio: '160/102', backgroundColor: '#E0E0E0', borderRadius: '4.56px' }}></div>
+                <div className="skeleton-pulse" style={{ width: '100%', aspectRatio: '1 / 1', backgroundColor: '#E0E0E0', borderRadius: '4.56px' }}></div>
                 <div style={{ padding: '6px', flex: 1, display: 'flex', flexDirection: 'column', gap: '6px' }}>
                     <div className="skeleton-pulse" style={{ height: '10px', width: '80%', backgroundColor: '#E0E0E0', borderRadius: '4px' }}></div>
                     <div className="skeleton-pulse" style={{ height: '8px', width: '50%', backgroundColor: '#E0E0E0', borderRadius: '4px' }}></div>
@@ -31,8 +31,8 @@ export const ProductCardSkeleton = ({ isMobile }) => {
     return (
         <div className="product-cart-wrap" style={{ 
             width: '100%',
-            maxWidth: '291px', 
-            height: '400px', 
+            maxWidth: '100%', 
+            height: 'auto', 
             borderRadius: '11px', 
             border: '1px solid #EAEAEA', 
             backgroundColor: '#FFFFFF',
@@ -41,7 +41,7 @@ export const ProductCardSkeleton = ({ isMobile }) => {
             margin: '0 auto',
             padding: '5px'
         }}>
-            <div className="skeleton-pulse" style={{ width: '100%', aspectRatio: '281/187', backgroundColor: '#F0F0F0', borderRadius: '9px' }}></div>
+            <div className="skeleton-pulse" style={{ width: '100%', aspectRatio: '1 / 1', backgroundColor: '#F0F0F0', borderRadius: '9px' }}></div>
             <div style={{ padding: '15px', flex: 1, display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 <div className="skeleton-pulse" style={{ height: '16px', width: '90%', backgroundColor: '#F0F0F0', borderRadius: '4px' }}></div>
                 <div className="skeleton-pulse" style={{ height: '12px', width: '60%', backgroundColor: '#F0F0F0', borderRadius: '4px' }}></div>
@@ -118,18 +118,18 @@ export const BestDealsSkeleton = ({ isMobile }) => {
     }
 
     return (
-        <div style={{ maxWidth: '1236px', margin: '0 auto', padding: '0 15px' }}>
+        <div style={{ maxWidth: 'var(--yf-container-max)', margin: '0 auto', padding: '0 var(--yf-container-pad)' }}>
             <div className="section-title">
                 <h3 style={{ color: '#0A6738', fontFamily: 'Poppins, sans-serif', fontWeight: 600 }}>Best Deals</h3>
             </div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '26px', marginBottom: '24px', justifyContent: 'center' }}>
-                <div className="skeleton-pulse" style={{ flex: '1 1 500px', maxWidth: '605px', height: '303px', borderRadius: '10px', backgroundColor: '#F0F0F0' }}></div>
-                <div className="skeleton-pulse" style={{ flex: '1 1 500px', maxWidth: '605px', height: '303px', borderRadius: '10px', backgroundColor: '#F0F0F0' }}></div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 'clamp(14px, 1.8vw, 26px)', marginBottom: 'clamp(14px, 1.65vw, 24px)' }}>
+                <div className="skeleton-pulse" style={{ width: '100%', height: 'clamp(220px, 23.5vw, 415px)', borderRadius: '10px', backgroundColor: '#F0F0F0' }}></div>
+                <div className="skeleton-pulse" style={{ width: '100%', height: 'clamp(220px, 23.5vw, 415px)', borderRadius: '10px', backgroundColor: '#F0F0F0' }}></div>
             </div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '24px', justifyContent: 'center' }}>
-                <div className="skeleton-pulse" style={{ flex: '1 1 240px', maxWidth: '291px', height: '346px', borderRadius: '10px', backgroundColor: '#F0F0F0' }}></div>
-                <div className="skeleton-pulse" style={{ flex: '2 1 480px', maxWidth: '606px', height: '346px', borderRadius: '10px', backgroundColor: '#F0F0F0' }}></div>
-                <div className="skeleton-pulse" style={{ flex: '1 1 240px', maxWidth: '291px', height: '346px', borderRadius: '10px', backgroundColor: '#F0F0F0' }}></div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 2.08fr) minmax(0, 1fr)', gap: 'clamp(12px, 1.65vw, 24px)' }}>
+                <div className="skeleton-pulse" style={{ width: '100%', height: 'clamp(250px, 26.8vw, 475px)', borderRadius: '10px', backgroundColor: '#F0F0F0' }}></div>
+                <div className="skeleton-pulse" style={{ width: '100%', height: 'clamp(250px, 26.8vw, 475px)', borderRadius: '10px', backgroundColor: '#F0F0F0' }}></div>
+                <div className="skeleton-pulse" style={{ width: '100%', height: 'clamp(250px, 26.8vw, 475px)', borderRadius: '10px', backgroundColor: '#F0F0F0' }}></div>
             </div>
         </div>
     );

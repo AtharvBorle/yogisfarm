@@ -172,49 +172,49 @@ const Deals = () => {
 
         return (
             <section className="section-padding pb-5">
-                <div style={{ maxWidth: '1236px', margin: '0 auto', padding: '0 15px' }}>
+                <div style={{ maxWidth: 'var(--yf-container-max)', margin: '0 auto', padding: '0 var(--yf-container-pad)' }}>
                     {/* DESKTOP BANNERS GRID — hidden on mobile */}
                     <div className="d-none d-lg-block">
                         {/* Row 1: Two Wide Banners */}
-                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '26px', marginBottom: '24px', justifyContent: 'center' }}>
-                            <div style={{ flex: '1 1 500px', maxWidth: '605px' }}>
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 'clamp(14px, 1.8vw, 26px)', marginBottom: 'clamp(14px, 1.65vw, 24px)' }}>
+                            <div style={{ position: 'relative' }}>
                                 {dr1c1 ? (
                                     <a href={getSliderLink(dr1c1)}>
-                                        <img src={getAssetUrl(dr1c1.image)} style={{ width: '100%', height: '303px', objectFit: 'fill', borderRadius: '10px' }} alt="Best Deal R1 C1" />
+                                        <img src={getAssetUrl(dr1c1.image)} style={{ width: '100%', height: 'clamp(220px, 23.5vw, 415px)', objectFit: 'fill', borderRadius: '10px' }} alt="Best Deal R1 C1" />
                                     </a>
                                 ) : (
-                                    <img src={bestDealsR1C1} style={{ width: '100%', height: '303px', objectFit: 'fill', borderRadius: '10px' }} alt="Best Deal R1 C1" />
+                                    <img src={bestDealsR1C1} style={{ width: '100%', height: 'clamp(220px, 23.5vw, 415px)', objectFit: 'fill', borderRadius: '10px' }} alt="Best Deal R1 C1" />
                                 )}
                             </div>
-                            <div style={{ flex: '1 1 500px', maxWidth: '605px' }}>
+                            <div style={{ position: 'relative' }}>
                                 {dr1c2 ? (
                                     <a href={getSliderLink(dr1c2)}>
-                                        <img src={getAssetUrl(dr1c2.image)} style={{ width: '100%', height: '303px', objectFit: 'fill', borderRadius: '10px' }} alt="Best Deal R1 C2" />
+                                        <img src={getAssetUrl(dr1c2.image)} style={{ width: '100%', height: 'clamp(220px, 23.5vw, 415px)', objectFit: 'fill', borderRadius: '10px' }} alt="Best Deal R1 C2" />
                                     </a>
                                 ) : (
-                                    <img src={bestDealsR1C2} style={{ width: '100%', height: '303px', objectFit: 'fill', borderRadius: '10px' }} alt="Best Deal R1 C2" />
+                                    <img src={bestDealsR1C2} style={{ width: '100%', height: 'clamp(220px, 23.5vw, 415px)', objectFit: 'fill', borderRadius: '10px' }} alt="Best Deal R1 C2" />
                                 )}
                             </div>
                         </div>
 
                         {/* Row 2: Ad | Video | Ad */}
-                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '24px', justifyContent: 'center' }}>
-                            <div style={{ flex: '1 1 240px', maxWidth: '291px' }}>
+                        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 2.08fr) minmax(0, 1fr)', gap: 'clamp(12px, 1.65vw, 24px)' }}>
+                            <div style={{ position: 'relative' }}>
                                 {dr2c1 ? (
                                     <a href={getSliderLink(dr2c1)}>
-                                        <img src={getAssetUrl(dr2c1.image)} style={{ width: '100%', height: '346px', objectFit: 'fill', borderRadius: '10px' }} alt="Best Deal R2 Left" />
+                                        <img src={getAssetUrl(dr2c1.image)} style={{ width: '100%', height: 'clamp(250px, 26.8vw, 475px)', objectFit: 'fill', borderRadius: '10px' }} alt="Best Deal R2 Left" />
                                     </a>
                                 ) : (
-                                    <img src={bestDealsR2Left} style={{ width: '100%', height: '346px', objectFit: 'fill', borderRadius: '10px' }} alt="Best Deal R2 Left" />
+                                    <img src={bestDealsR2Left} style={{ width: '100%', height: 'clamp(250px, 26.8vw, 475px)', objectFit: 'fill', borderRadius: '10px' }} alt="Best Deal R2 Left" />
                                 )}
                             </div>
-                            <div style={{ flex: '2 1 480px', maxWidth: '606px', position: 'relative' }}>
+                            <div style={{ position: 'relative' }}>
                                 {dr2mid ? (
                                     <a href={getSliderLink(dr2mid)}>
-                                        <img src={getAssetUrl(dr2mid.image)} style={{ width: '100%', height: '346px', objectFit: 'fill', borderRadius: '10px' }} alt="Best Deal R2 Mid" />
+                                        <img src={getAssetUrl(dr2mid.image)} style={{ width: '100%', height: 'clamp(250px, 26.8vw, 475px)', objectFit: 'fill', borderRadius: '10px' }} alt="Best Deal R2 Mid" />
                                     </a>
                                 ) : (
-                                    <img src={bestDealsR2Mid} style={{ width: '100%', height: '346px', objectFit: 'fill', borderRadius: '10px' }} alt="Best Deal R2 Mid" />
+                                    <img src={bestDealsR2Mid} style={{ width: '100%', height: 'clamp(250px, 26.8vw, 475px)', objectFit: 'fill', borderRadius: '10px' }} alt="Best Deal R2 Mid" />
                                 )}
                                 <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: '64px', height: '64px', backgroundColor: 'rgba(255,255,255,0.2)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', cursor: 'pointer', border: '2px solid #fff', backdropFilter: 'blur(4px)' }}>
                                     <svg width="32" height="32" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -222,13 +222,13 @@ const Deals = () => {
                                     </svg>
                                 </div>
                             </div>
-                            <div style={{ flex: '1 1 240px', maxWidth: '291px' }}>
+                            <div style={{ position: 'relative' }}>
                                 {dr2c2 ? (
                                     <a href={getSliderLink(dr2c2)}>
-                                        <img src={getAssetUrl(dr2c2.image)} style={{ width: '100%', height: '346px', objectFit: 'fill', borderRadius: '10px' }} alt="Best Deal R2 Right" />
+                                        <img src={getAssetUrl(dr2c2.image)} style={{ width: '100%', height: 'clamp(250px, 26.8vw, 475px)', objectFit: 'fill', borderRadius: '10px' }} alt="Best Deal R2 Right" />
                                     </a>
                                 ) : (
-                                    <img src={bestDealsR2Right} style={{ width: '100%', height: '346px', objectFit: 'fill', borderRadius: '10px' }} alt="Best Deal R2 Right" />
+                                    <img src={bestDealsR2Right} style={{ width: '100%', height: 'clamp(250px, 26.8vw, 475px)', objectFit: 'fill', borderRadius: '10px' }} alt="Best Deal R2 Right" />
                                 )}
                             </div>
                         </div>
@@ -287,7 +287,7 @@ const Deals = () => {
             </div>
 
             <div className="page-content pt-50">
-                <div style={{ maxWidth: '1236px', margin: '0 auto', padding: '0 15px' }}>
+                <div style={{ maxWidth: 'var(--yf-container-max)', margin: '0 auto', padding: '0 var(--yf-container-pad)' }}>
                     <h3 className="global-heading-style" style={{ color: '#0A6738', fontFamily: 'Poppins, sans-serif', fontWeight: 700, marginBottom: '30px' }}>Best Deals</h3>
                 </div>
 
@@ -314,7 +314,7 @@ const Deals = () => {
 
                 {/* Popular Products Slider/Grid */}
                 <section className="section-padding pb-5">
-                    <div style={{ maxWidth: '1236px', margin: '0 auto', padding: '0 15px' }}>
+                    <div style={{ maxWidth: 'var(--yf-container-max)', margin: '0 auto', padding: '0 var(--yf-container-pad)' }}>
                         
                         {/* DESKTOP VIEW: Slick Slider Component */}
                         <div className="d-none d-lg-block">
@@ -323,7 +323,7 @@ const Deals = () => {
                                 {loading ? (
                                     <div style={{ display: 'flex', gap: '24px' }}>
                                         {Array.from({ length: 4 }).map((_, idx) => (
-                                            <div key={idx} style={{ flex: '1 1 25%', maxWidth: '291px' }}>
+                                            <div key={idx} style={{ flex: '1 1 25%' }}>
                                                 <ProductCardSkeleton isMobile={false} />
                                             </div>
                                         ))}

@@ -6,6 +6,7 @@ import FileManager from '../components/common/FileManager';
 import toast from 'react-hot-toast';
 
 import { Image, X } from 'react-feather';
+import RichTextEditor from '../components/RichTextEditor';
 
 const Product = () => {
     const [products, setProducts] = useState([]);
@@ -269,7 +270,11 @@ const Product = () => {
 
                             <div className="admin-form-group">
                                 <label className="admin-label">Description</label>
-                                <textarea value={formData.description} onChange={e => setFormData({ ...formData, description: e.target.value })} className="admin-input" style={{ minHeight: '80px' }} />
+                                <RichTextEditor
+                                    value={formData.description}
+                                    onChange={(html) => setFormData(prev => ({ ...prev, description: html }))}
+                                    syncKey={`${isModalOpen}-${editingId || 'new'}`}
+                                />
                             </div>
 
                             <div className="modal-row-2">
@@ -458,7 +463,20 @@ const Product = () => {
                                 ))}
                             </tbody>
                         </table>
-                        {viewProduct.description && <div><strong>Description:</strong><p style={{ whiteSpace: 'pre-wrap' }}>{viewProduct.description}</p></div>}
+                        {viewProduct.description && (
+                            <div>
+                                <strong>Description:</strong>
+                                {/<\/?[a-z][\s\S]*>/i.test(viewProduct.description) ? (
+                                    <div
+                                        className="product-desc-editor-content"
+                                        style={{ marginTop: '8px', padding: '14px', border: '1px solid var(--border)', borderRadius: '8px', backgroundColor: '#fff' }}
+                                        dangerouslySetInnerHTML={{ __html: viewProduct.description }}
+                                    />
+                                ) : (
+                                    <p style={{ whiteSpace: 'pre-wrap' }}>{viewProduct.description}</p>
+                                )}
+                            </div>
+                        )}
                         {viewProduct.variants?.length > 0 && (
                             <div>
                                 <strong>Variants:</strong>

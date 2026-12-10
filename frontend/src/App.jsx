@@ -5,6 +5,7 @@ import Header from './components/Header';
 import Footer from './components/Footer';
 import FloatingCartBar from './components/FloatingCartBar';
 import CartDrawer from './components/CartDrawer';
+import ImageLightboxModal from './components/ImageLightboxModal';
 import Home from './pages/Home';
 import Shop from './pages/Shop';
 import Product from './pages/Product';
@@ -154,6 +155,7 @@ function App() {
       {!isHideHeaderFooter && <Footer />}
       {!isHideHeaderFooter && <FloatingCartBar />}
       {!isHideHeaderFooter && <CartDrawer />}
+      <ImageLightboxModal />
     </>
   );
 }

@@ -6,6 +6,8 @@ import ProductCard from '../components/ProductCard';
 import FeatureBanners from '../components/FeatureBanners';
 import FloatingSidebar from '../components/FloatingSidebar';
 import useSEO from '../hooks/useSEO';
+import { useImageLightbox } from '../context/ImageLightboxContext';
+import ImageZoomButton from '../components/ImageZoomButton';
 
 import { ArrowRight } from 'react-feather';
 
@@ -26,16 +28,9 @@ import cooking2 from '../assets/figma/image_find/Cooking_challange_2.png';
 import cooking3 from '../assets/figma/image_find/Cooking_challange_3.png';
 import cooking4 from '../assets/figma/image_find/Cooking_challange_4.png';
 
-import whyChooseBg from '../assets/figma/image_find/Why_choose_bg.png';
-import yogisLogoWhite from '../assets/figma/image_find/Yogis-Farms-Logo-white.svg';
-
-import iconApproval from '../assets/figma/icon_approval.svg';
-import iconGears from '../assets/figma/icon_gears.svg';
-import iconVision from '../assets/figma/icon_vision.svg';
-import iconQuality from '../assets/figma/image_find/4-quality.svg';
-import iconHome from '../assets/figma/image_find/5-home.svg';
-import iconValues from '../assets/figma/image_find/6-values.svg';
+import WhyChooseSection from '../components/WhyChooseSection';
 const ProductSmallCard = ({ product, isMobile }) => {
+    const { openLightbox } = useImageLightbox();
 
     const variants = product.variants || [];
     const firstStockedVariant = variants.find(v => v.stock > 0) || variants[0];
@@ -49,19 +44,28 @@ const ProductSmallCard = ({ product, isMobile }) => {
     const roundedRating = Math.round(avgRatingRaw);
     const starString = '★'.repeat(roundedRating) + '☆'.repeat(5 - roundedRating);
 
-    const imgSize = isMobile ? '140px' : '80px';
-    const titleSize = isMobile ? '20px' : '15px';
-    const priceSize = isMobile ? '20px' : '15px';
-    const starsSize = isMobile ? '16px' : '12px';
-    const reviewsSize = isMobile ? '13px' : '10px';
-    const discountSize = isMobile ? '14px' : '11px';
+    const imgSize = isMobile ? '140px' : 'clamp(76px, 5.8vw, 102px)';
+    const titleSize = isMobile ? '20px' : 'clamp(14px, 1.08vw, 17px)';
+    const priceSize = isMobile ? '20px' : 'clamp(14px, 1.08vw, 17px)';
+    const starsSize = isMobile ? '16px' : 'clamp(12px, 0.9vw, 14px)';
+    const reviewsSize = isMobile ? '13px' : 'clamp(10px, 0.78vw, 12px)';
+    const discountSize = isMobile ? '14px' : 'clamp(11px, 0.82vw, 13px)';
 
     return (
         <article className="product-small-card-article" style={{ display: 'flex', alignItems: 'center', gap: '20px', marginBottom: '12px' }}>
-            <figure style={{ margin: 0, width: imgSize, height: imgSize, flexShrink: 0 }}>
+            <figure style={{ margin: 0, width: imgSize, height: imgSize, flexShrink: 0, position: 'relative' }}>
                 <Link to={`/product/${product.slug}`}>
                     <img className="product-small-card-img" src={getAssetUrl(product.image)} alt={product.name} style={{ borderRadius: '10px', width: imgSize, height: imgSize, objectFit: 'cover', border: '1px solid #F0F0F0' }} />
                 </Link>
+                <ImageZoomButton
+                    size="sm"
+                    ariaLabel={`View full image of ${product.name}`}
+                    onClick={() => openLightbox({
+                        images: [getAssetUrl(product.image)],
+                        initialIndex: 0,
+                        title: product.name
+                    })}
+                />
             </figure>
             <div className="product-small-card-text-container" style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '0px' }}>
                 <h6 style={{ margin: 0, lineHeight: '1.2' }}>
@@ -90,7 +94,7 @@ const ProductCardSkeleton = ({ isMobile }) => {
             <div className="product-cart-wrap skeleton-pulse" style={{ 
                 width: '100%',
                 maxWidth: '180px', 
-                height: '180px', 
+                height: 'auto', 
                 borderRadius: '5.59px', 
                 border: '0.509px solid #EAEAEA', 
                 backgroundColor: '#F7F7F7',
@@ -99,7 +103,7 @@ const ProductCardSkeleton = ({ isMobile }) => {
                 margin: '0 auto',
                 padding: '3px'
             }}>
-                <div className="skeleton-pulse" style={{ width: '100%', aspectRatio: '160/102', backgroundColor: '#E0E0E0', borderRadius: '4.56px' }}></div>
+                <div className="skeleton-pulse" style={{ width: '100%', aspectRatio: '1 / 1', backgroundColor: '#E0E0E0', borderRadius: '4.56px' }}></div>
                 <div style={{ padding: '6px', flex: 1, display: 'flex', flexDirection: 'column', gap: '6px' }}>
                     <div className="skeleton-pulse" style={{ height: '10px', width: '80%', backgroundColor: '#E0E0E0', borderRadius: '4px' }}></div>
                     <div className="skeleton-pulse" style={{ height: '8px', width: '50%', backgroundColor: '#E0E0E0', borderRadius: '4px' }}></div>
@@ -115,8 +119,8 @@ const ProductCardSkeleton = ({ isMobile }) => {
     return (
         <div className="product-cart-wrap" style={{ 
             width: '100%',
-            maxWidth: '291px', 
-            height: '400px', 
+            maxWidth: '100%', 
+            height: 'auto', 
             borderRadius: '11px', 
             border: '1px solid #EAEAEA', 
             backgroundColor: '#FFFFFF',
@@ -125,7 +129,7 @@ const ProductCardSkeleton = ({ isMobile }) => {
             margin: '0 auto',
             padding: '5px'
         }}>
-            <div className="skeleton-pulse" style={{ width: '100%', aspectRatio: '281/187', backgroundColor: '#F0F0F0', borderRadius: '9px' }}></div>
+            <div className="skeleton-pulse" style={{ width: '100%', aspectRatio: '1 / 1', backgroundColor: '#F0F0F0', borderRadius: '9px' }}></div>
             <div style={{ padding: '15px', flex: 1, display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 <div className="skeleton-pulse" style={{ height: '16px', width: '90%', backgroundColor: '#F0F0F0', borderRadius: '4px' }}></div>
                 <div className="skeleton-pulse" style={{ height: '12px', width: '60%', backgroundColor: '#F0F0F0', borderRadius: '4px' }}></div>
@@ -140,7 +144,7 @@ const ProductCardSkeleton = ({ isMobile }) => {
 };
 
 const ProductSmallCardSkeleton = ({ isMobile }) => {
-    const imgSize = isMobile ? '140px' : '80px';
+    const imgSize = isMobile ? '140px' : 'clamp(76px, 5.8vw, 102px)';
     return (
         <div style={{ display: 'flex', alignItems: 'center', gap: '20px', marginBottom: '12px', width: '100%' }}>
             <div className="skeleton-pulse" style={{ width: imgSize, height: imgSize, borderRadius: '10px', backgroundColor: '#F0F0F0', flexShrink: 0 }} />
@@ -178,16 +182,16 @@ const BannerSkeleton = ({ isMobile }) => {
     }
 
     return (
-        <div style={{ maxWidth: '1236px', margin: '0 auto', padding: '25px 15px 20px 15px' }}>
-            <div style={{ display: 'flex', gap: '14px', width: '100%' }}>
-                <div className="d-none d-lg-flex" style={{ flexDirection: 'column', gap: '15px', width: '173px', flexShrink: 0 }}>
-                    <div className="skeleton-pulse" style={{ width: '173px', height: '173px', borderRadius: '9px', backgroundColor: '#F0F0F0' }}></div>
-                    <div className="skeleton-pulse" style={{ width: '173px', height: '173px', borderRadius: '9px', backgroundColor: '#F0F0F0' }}></div>
+        <div className="home-hero-grid" style={{ maxWidth: 'var(--yf-container-max)', margin: '0 auto', padding: '25px var(--yf-container-pad) 20px var(--yf-container-pad)' }}>
+            <div className="home-hero-row" style={{ display: 'flex', gap: 'var(--hero-gap, 14px)', width: '100%' }}>
+                <div className="d-none d-lg-flex home-hero-side-col" style={{ flexDirection: 'column', gap: 'var(--hero-gap, 14px)', width: 'var(--hero-side, 173px)', flexShrink: 0 }}>
+                    <div className="skeleton-pulse home-hero-side-img" style={{ width: 'var(--hero-side, 173px)', height: 'var(--hero-side, 173px)', borderRadius: '9px', backgroundColor: '#F0F0F0' }}></div>
+                    <div className="skeleton-pulse home-hero-side-img" style={{ width: 'var(--hero-side, 173px)', height: 'var(--hero-side, 173px)', borderRadius: '9px', backgroundColor: '#F0F0F0' }}></div>
                 </div>
-                <div className="skeleton-pulse" style={{ flex: 1, height: '361px', borderRadius: '9px', backgroundColor: '#F0F0F0' }}></div>
-                <div className="d-none d-lg-flex" style={{ flexDirection: 'column', gap: '15px', width: '173px', flexShrink: 0 }}>
-                    <div className="skeleton-pulse" style={{ width: '173px', height: '173px', borderRadius: '9px', backgroundColor: '#F0F0F0' }}></div>
-                    <div className="skeleton-pulse" style={{ width: '173px', height: '173px', borderRadius: '9px', backgroundColor: '#F0F0F0' }}></div>
+                <div className="skeleton-pulse home-slider-img" style={{ flex: 1, minWidth: 0, aspectRatio: '9 / 4', borderRadius: '9px', backgroundColor: '#F0F0F0' }}></div>
+                <div className="d-none d-lg-flex home-hero-side-col" style={{ flexDirection: 'column', gap: 'var(--hero-gap, 14px)', width: 'var(--hero-side, 173px)', flexShrink: 0 }}>
+                    <div className="skeleton-pulse home-hero-side-img" style={{ width: 'var(--hero-side, 173px)', height: 'var(--hero-side, 173px)', borderRadius: '9px', backgroundColor: '#F0F0F0' }}></div>
+                    <div className="skeleton-pulse home-hero-side-img" style={{ width: 'var(--hero-side, 173px)', height: 'var(--hero-side, 173px)', borderRadius: '9px', backgroundColor: '#F0F0F0' }}></div>
                 </div>
             </div>
         </div>
@@ -210,18 +214,18 @@ const BestDealsSkeleton = ({ isMobile }) => {
     }
 
     return (
-        <div style={{ maxWidth: '1236px', margin: '0 auto', padding: '0 15px' }}>
+        <div style={{ maxWidth: 'var(--yf-container-max)', margin: '0 auto', padding: '0 var(--yf-container-pad)' }}>
             <div className="section-title">
                 <h3 style={{ color: '#0A6738', fontFamily: 'Poppins, sans-serif', fontWeight: 600 }}>Best Deals</h3>
             </div>
-            <div style={{ display: 'flex', gap: '26px', marginBottom: '24px' }}>
-                <div className="skeleton-pulse" style={{ flex: 1, height: '303px', borderRadius: '10px', backgroundColor: '#F0F0F0' }}></div>
-                <div className="skeleton-pulse" style={{ flex: 1, height: '303px', borderRadius: '10px', backgroundColor: '#F0F0F0' }}></div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 'clamp(14px, 1.8vw, 26px)', marginBottom: 'clamp(14px, 1.65vw, 24px)' }}>
+                <div className="skeleton-pulse" style={{ width: '100%', height: 'clamp(220px, 23.5vw, 415px)', borderRadius: '10px', backgroundColor: '#F0F0F0' }}></div>
+                <div className="skeleton-pulse" style={{ width: '100%', height: 'clamp(220px, 23.5vw, 415px)', borderRadius: '10px', backgroundColor: '#F0F0F0' }}></div>
             </div>
-            <div style={{ display: 'flex', gap: '24px' }}>
-                <div className="skeleton-pulse" style={{ width: '291px', height: '346px', borderRadius: '10px', backgroundColor: '#F0F0F0' }}></div>
-                <div className="skeleton-pulse" style={{ flex: 1, height: '346px', borderRadius: '10px', backgroundColor: '#F0F0F0' }}></div>
-                <div className="skeleton-pulse" style={{ width: '291px', height: '346px', borderRadius: '10px', backgroundColor: '#F0F0F0' }}></div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 2.08fr) minmax(0, 1fr)', gap: 'clamp(12px, 1.65vw, 24px)' }}>
+                <div className="skeleton-pulse" style={{ width: '100%', height: 'clamp(250px, 26.8vw, 475px)', borderRadius: '10px', backgroundColor: '#F0F0F0' }}></div>
+                <div className="skeleton-pulse" style={{ width: '100%', height: 'clamp(250px, 26.8vw, 475px)', borderRadius: '10px', backgroundColor: '#F0F0F0' }}></div>
+                <div className="skeleton-pulse" style={{ width: '100%', height: 'clamp(250px, 26.8vw, 475px)', borderRadius: '10px', backgroundColor: '#F0F0F0' }}></div>
             </div>
         </div>
     );
@@ -232,6 +236,7 @@ const Slider = SliderComponent.default ? SliderComponent.default : SliderCompone
 const Home = () => {
     useSEO('home');
     const navigate = useNavigate();
+    const { openLightbox } = useImageLightbox();
     const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
     
     useEffect(() => {
@@ -401,7 +406,7 @@ const Home = () => {
     // Reusable banner grid for static slider arrays (Top, Middle, Bottom positions)
     const SliderBanner = ({ sliders, maxCols = 4 }) => (
         <section className={`banners mb-25 ${!sliders.length ? 'd-none' : ''}`}>
-            <div style={{ maxWidth: '1236px', margin: '0 auto', padding: '0 15px' }}>
+            <div style={{ maxWidth: 'var(--yf-container-max)', margin: '0 auto', padding: '0 var(--yf-container-pad)' }}>
                 <div className="row">
                     {sliders.map(slider => (
                         <div key={slider.id} className={`col-lg-${Math.floor(12 / Math.min(sliders.length, maxCols))} col-md-6 col-12 mb-10`}>
@@ -614,21 +619,49 @@ const Home = () => {
                         width: auto !important;
                     }
                 }
-                .home-slider-img {
-                    width: 100% !important;
-                    height: 361px !important;
-                    object-fit: cover !important;
-                    border-radius: 9px !important;
-                }
-                /* Global Small Card Desktop/Tablet Overrides to ensure center alignment */
-                .product-small-card-text-container {
-                    display: flex !important;
-                    flex-direction: column !important;
-                    justify-content: center !important;
-                    height: 80px !important;
-                }
-                .product-small-card-article {
-                    align-items: center !important;
+                @media (min-width: 768px) {
+                    .home-hero-row {
+                        container-type: inline-size;
+                        --hero-gap: 1.2cqi;
+                        --hero-side: 14.6cqi;
+                        gap: var(--hero-gap) !important;
+                    }
+                    .home-slide-cover {
+                        aspect-ratio: 9 / 4;
+                        width: 100%;
+                    }
+                    .home-slider-img {
+                        width: 100% !important;
+                        aspect-ratio: 9 / 4 !important;
+                        height: auto !important;
+                        object-fit: cover !important;
+                        display: block !important;
+                        border-radius: 9px !important;
+                    }
+                    .home-hero-side-col {
+                        flex-direction: column !important;
+                        gap: var(--hero-gap) !important;
+                        width: var(--hero-side) !important;
+                        flex-shrink: 0 !important;
+                    }
+                    .home-hero-side-img {
+                        width: var(--hero-side) !important;
+                        height: var(--hero-side) !important;
+                        aspect-ratio: 1 / 1 !important;
+                        object-fit: cover !important;
+                        border-radius: 9px !important;
+                    }
+                    /* Global Small Card Desktop/Tablet Overrides to ensure center alignment */
+                    .product-small-card-text-container {
+                        display: flex !important;
+                        flex-direction: column !important;
+                        justify-content: center !important;
+                        min-height: clamp(76px, 5.8vw, 102px) !important;
+                        height: auto !important;
+                    }
+                    .product-small-card-article {
+                        align-items: center !important;
+                    }
                 }
             `}} />
             {/* 1. MAIN SLIDER */}
@@ -637,23 +670,23 @@ const Home = () => {
             ) : (
                 mainSliders.length > 0 && (
                     <section className="home-slider position-relative pt-25 pb-20">
-                    <div style={{ maxWidth: '1236px', margin: '0 auto', padding: '0 15px' }}>
-                        <div style={{ display: 'flex', alignItems: 'stretch', gap: '14px', width: '100%' }}>
-                            {/* Left Banners — Figma: 173x173 stacked, gap ~15px */}
-                            <div className="d-none d-lg-flex" style={{ flexDirection: 'column', gap: '15px', width: '173px', flexShrink: 0 }}>
+                    <div className="home-hero-grid" style={{ maxWidth: 'var(--yf-container-max)', margin: '0 auto', padding: '0 var(--yf-container-pad)' }}>
+                        <div className="home-hero-row" style={{ display: 'flex', alignItems: 'stretch', gap: 'var(--hero-gap, 14px)', width: '100%' }}>
+                            {/* Left Banners — fluid square stacked, matching hero height */}
+                            <div className="d-none d-lg-flex home-hero-side-col" style={{ flexDirection: 'column', gap: '15px', width: '173px', flexShrink: 0 }}>
                                 {r1c1Slider ? (
                                     <a href={getSliderLink(r1c1Slider)}>
-                                        <img src={getAssetUrl(r1c1Slider.image)} alt={r1c1Slider.name || ''} style={{ width: '173px', height: '173px', objectFit: 'cover', borderRadius: '9px' }} />
+                                        <img src={getAssetUrl(r1c1Slider.image)} alt={r1c1Slider.name || ''} className="home-hero-side-img" style={{ width: '173px', height: '173px', objectFit: 'cover', borderRadius: '9px' }} />
                                     </a>
                                 ) : (
-                                    <img src={mainR1Left} alt="Main R1 Left" style={{ width: '173px', height: '173px', objectFit: 'cover', borderRadius: '9px' }} />
+                                    <img src={mainR1Left} alt="Main R1 Left" className="home-hero-side-img" style={{ width: '173px', height: '173px', objectFit: 'cover', borderRadius: '9px' }} />
                                 )}
                                 {r2c1Slider ? (
                                     <a href={getSliderLink(r2c1Slider)}>
-                                        <img src={getAssetUrl(r2c1Slider.image)} alt={r2c1Slider.name || ''} style={{ width: '173px', height: '173px', objectFit: 'cover', borderRadius: '9px' }} />
+                                        <img src={getAssetUrl(r2c1Slider.image)} alt={r2c1Slider.name || ''} className="home-hero-side-img" style={{ width: '173px', height: '173px', objectFit: 'cover', borderRadius: '9px' }} />
                                     </a>
                                 ) : (
-                                    <img src={mainR2Left} alt="Main R2 Left" style={{ width: '173px', height: '173px', objectFit: 'cover', borderRadius: '9px' }} />
+                                    <img src={mainR2Left} alt="Main R2 Left" className="home-hero-side-img" style={{ width: '173px', height: '173px', objectFit: 'cover', borderRadius: '9px' }} />
                                 )}
                             </div>
 
@@ -720,21 +753,21 @@ const Home = () => {
                                 )}
                             </div>
 
-                            {/* Right Banners — Figma: 173x173 stacked */}
-                            <div className="d-none d-lg-flex" style={{ flexDirection: 'column', gap: '15px', width: '173px', flexShrink: 0 }}>
+                            {/* Right Banners — fluid square stacked, matching hero height */}
+                            <div className="d-none d-lg-flex home-hero-side-col" style={{ flexDirection: 'column', gap: '15px', width: '173px', flexShrink: 0 }}>
                                 {r1c2Slider ? (
                                     <a href={getSliderLink(r1c2Slider)}>
-                                        <img src={getAssetUrl(r1c2Slider.image)} alt={r1c2Slider.name || ''} style={{ width: '173px', height: '173px', objectFit: 'cover', borderRadius: '9px' }} />
+                                        <img src={getAssetUrl(r1c2Slider.image)} alt={r1c2Slider.name || ''} className="home-hero-side-img" style={{ width: '173px', height: '173px', objectFit: 'cover', borderRadius: '9px' }} />
                                     </a>
                                 ) : (
-                                    <img src={mainR1Right} alt="Main R1 Right" style={{ width: '173px', height: '173px', objectFit: 'cover', borderRadius: '9px' }} />
+                                    <img src={mainR1Right} alt="Main R1 Right" className="home-hero-side-img" style={{ width: '173px', height: '173px', objectFit: 'cover', borderRadius: '9px' }} />
                                 )}
                                 {r2c2Slider ? (
                                     <a href={getSliderLink(r2c2Slider)}>
-                                        <img src={getAssetUrl(r2c2Slider.image)} alt={r2c2Slider.name || ''} style={{ width: '173px', height: '173px', objectFit: 'cover', borderRadius: '9px' }} />
+                                        <img src={getAssetUrl(r2c2Slider.image)} alt={r2c2Slider.name || ''} className="home-hero-side-img" style={{ width: '173px', height: '173px', objectFit: 'cover', borderRadius: '9px' }} />
                                     </a>
                                 ) : (
-                                    <img src={mainR2Right} alt="Main R2 Right" style={{ width: '173px', height: '173px', objectFit: 'cover', borderRadius: '9px' }} />
+                                    <img src={mainR2Right} alt="Main R2 Right" className="home-hero-side-img" style={{ width: '173px', height: '173px', objectFit: 'cover', borderRadius: '9px' }} />
                                 )}
                             </div>
                         </div>
@@ -748,7 +781,7 @@ const Home = () => {
             {/* 2. Featured Categories */}
             {isMainLoading ? (
                 <section className="popular-categories section-padding">
-                    <div style={{ maxWidth: '1236px', margin: '0 auto', padding: '0 15px' }}>
+                    <div style={{ maxWidth: 'var(--yf-container-max)', margin: '0 auto', padding: '0 var(--yf-container-pad)' }}>
                         <div className="section-title">
                             <div className="title">
                                 <h3 className="global-heading-style" style={{ color: '#0A6738', fontFamily: 'Poppins, sans-serif', fontWeight: 600 }}>Featured Categories</h3>
@@ -764,7 +797,7 @@ const Home = () => {
             ) : (
                 categories.length > 0 && (
                     <section className="popular-categories section-padding">
-                    <div style={{ maxWidth: '1236px', margin: '0 auto', padding: '0 15px' }} className="wow animate__animated animate__fadeIn">
+                    <div style={{ maxWidth: 'var(--yf-container-max)', margin: '0 auto', padding: '0 var(--yf-container-pad)' }} className="wow animate__animated animate__fadeIn">
                         <div className="section-title">
                             <div className="title">
                                 <h3 className="global-heading-style" style={{ color: '#0A6738', fontFamily: 'Poppins, sans-serif', fontWeight: 600 }}>Featured Categories</h3>
@@ -782,7 +815,7 @@ const Home = () => {
                                             <img src={getAssetUrl(cat.image)} alt={cat.name} style={{ width: '100px', height: '100px', borderRadius: '50%', objectFit: 'cover', border: '1px solid #F9F9F9' }} />
                                         </div>
                                         <h6 className="text-center" style={{ margin: 0 }}>
-                                            <span className="end" style={{ fontSize: '12px', color: 'var(--yf-primary-dark)', fontFamily: 'var(--font-poppins)', fontWeight: 600 }}>{cat.name}</span>
+                                            <span className="end" style={{ fontSize: 'clamp(11px, 0.9vw, 14px)', color: 'var(--yf-primary-dark)', fontFamily: 'var(--font-poppins)', fontWeight: 600 }}>{cat.name}</span>
                                         </h6>
                                     </figure>
                                 </div>
@@ -801,7 +834,7 @@ const Home = () => {
             {/* 5. Popular Products (Figma Layout: Grid with Search and Pagination) */}
             {(popularProducts.length > 0 || popularSearch) && (
                 <section className="section-padding pb-5">
-                    <div style={{ maxWidth: '1236px', margin: '0 auto', padding: '0 15px' }}>
+                    <div style={{ maxWidth: 'var(--yf-container-max)', margin: '0 auto', padding: '0 var(--yf-container-pad)' }}>
                         <div className="section-title" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '30px', flexWrap: 'wrap', gap: '15px' }}>
                             <h3 className="global-heading-style" style={{ color: '#0A6738', fontFamily: 'Poppins, sans-serif', fontWeight: 600, lineHeight: '22px', margin: 0 }}>Popular Products</h3>
 
@@ -974,7 +1007,7 @@ const Home = () => {
                 if (products.length === 0) return null;
                 return (
                     <section key={section.id} className="section-padding pb-5">
-                        <div style={{ maxWidth: '1236px', margin: '0 auto', padding: '0 15px' }}>
+                        <div style={{ maxWidth: 'var(--yf-container-max)', margin: '0 auto', padding: '0 var(--yf-container-pad)' }}>
                             <div className="section-title" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                 <h3 style={{ fontStyle: 'italic', color: '#0A6738', fontFamily: 'Poppins, sans-serif', fontWeight: 600 }}>{section.name}</h3>
                                 <Link to={`/shop?category=${section.category?.slug}`} style={{ color: '#0A6738', fontSize: '14px', fontWeight: '600', fontFamily: 'Poppins, sans-serif' }}>View All <ArrowRight size={16} /></Link>
@@ -1006,54 +1039,54 @@ const Home = () => {
                 <>
                     {!isMobile && (
                         <section className="section-padding pb-5">
-                            <div style={{ maxWidth: '1236px', margin: '0 auto', padding: '0 15px' }}>
+                            <div style={{ maxWidth: 'var(--yf-container-max)', margin: '0 auto', padding: '0 var(--yf-container-pad)' }}>
                                 <div className="section-title">
                                     <h3 style={{ color: '#0A6738', fontFamily: 'Poppins, sans-serif', fontWeight: 600 }}>Best Deals</h3>
                                 </div>
 
-                                {/* Row 1: Two Wide Banners (605px each with 26px gap = 1236px) */}
-                                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '26px', marginBottom: '24px', justifyContent: 'center' }}>
-                                    <div style={{ flex: '1 1 500px', maxWidth: '605px' }}>
+                                {/* Row 1: Two Equal Wide Banners */}
+                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 'clamp(14px, 1.8vw, 26px)', marginBottom: 'clamp(14px, 1.65vw, 24px)' }}>
+                                    <div style={{ position: 'relative' }}>
                                         {dr1c1 ? (
                                             <a href={getSliderLink(dr1c1)}>
-                                                <img src={getAssetUrl(dr1c1.image)} style={{ width: '100%', height: '303px', objectFit: 'fill', borderRadius: '10px' }} alt="Best Deal R1 C1" />
+                                                <img src={getAssetUrl(dr1c1.image)} style={{ width: '100%', height: 'clamp(220px, 23.5vw, 415px)', objectFit: 'fill', borderRadius: '10px' }} alt="Best Deal R1 C1" />
                                             </a>
                                         ) : (
-                                            <img src={bestDealsR1C1} style={{ width: '100%', height: '303px', objectFit: 'fill', borderRadius: '10px' }} alt="Best Deal R1 C1" />
+                                            <img src={bestDealsR1C1} style={{ width: '100%', height: 'clamp(220px, 23.5vw, 415px)', objectFit: 'fill', borderRadius: '10px' }} alt="Best Deal R1 C1" />
                                         )}
                                     </div>
-                                    <div style={{ flex: '1 1 500px', maxWidth: '605px' }}>
+                                    <div style={{ position: 'relative' }}>
                                         {dr1c2 ? (
                                             <a href={getSliderLink(dr1c2)}>
-                                                <img src={getAssetUrl(dr1c2.image)} style={{ width: '100%', height: '303px', objectFit: 'fill', borderRadius: '10px' }} alt="Best Deal R1 C2" />
+                                                <img src={getAssetUrl(dr1c2.image)} style={{ width: '100%', height: 'clamp(220px, 23.5vw, 415px)', objectFit: 'fill', borderRadius: '10px' }} alt="Best Deal R1 C2" />
                                             </a>
                                         ) : (
-                                            <img src={bestDealsR1C2} style={{ width: '100%', height: '303px', objectFit: 'fill', borderRadius: '10px' }} alt="Best Deal R1 C2" />
+                                            <img src={bestDealsR1C2} style={{ width: '100%', height: 'clamp(220px, 23.5vw, 415px)', objectFit: 'fill', borderRadius: '10px' }} alt="Best Deal R1 C2" />
                                         )}
                                     </div>
                                 </div>
 
-                                {/* Row 2: Ad | Video | Ad (291px | 606px | 291px with 2x24px gaps = 1236px) */}
-                                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '24px', justifyContent: 'center' }}>
+                                {/* Row 2: Ad | Video | Ad (1fr : 2.08fr : 1fr) */}
+                                <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 2.08fr) minmax(0, 1fr)', gap: 'clamp(12px, 1.65vw, 24px)' }}>
                                     {/* Left Advertisement */}
-                                    <div style={{ flex: '1 1 240px', maxWidth: '291px' }}>
+                                    <div style={{ position: 'relative' }}>
                                         {dr2c1 ? (
                                             <a href={getSliderLink(dr2c1)}>
-                                                <img src={getAssetUrl(dr2c1.image)} style={{ width: '100%', height: '346px', objectFit: 'fill', borderRadius: '10px' }} alt="Best Deal R2 Left" />
+                                                <img src={getAssetUrl(dr2c1.image)} style={{ width: '100%', height: 'clamp(250px, 26.8vw, 475px)', objectFit: 'fill', borderRadius: '10px' }} alt="Best Deal R2 Left" />
                                             </a>
                                         ) : (
-                                            <img src={bestDealsR2Left} style={{ width: '100%', height: '346px', objectFit: 'fill', borderRadius: '10px' }} alt="Best Deal R2 Left" />
+                                            <img src={bestDealsR2Left} style={{ width: '100%', height: 'clamp(250px, 26.8vw, 475px)', objectFit: 'fill', borderRadius: '10px' }} alt="Best Deal R2 Left" />
                                         )}
                                     </div>
 
                                     {/* Center Video Banner */}
-                                    <div style={{ flex: '2 1 480px', maxWidth: '606px', position: 'relative' }}>
+                                    <div style={{ position: 'relative' }}>
                                         {dr2mid ? (
                                             <a href={getSliderLink(dr2mid)}>
-                                                <img src={getAssetUrl(dr2mid.image)} style={{ width: '100%', height: '346px', objectFit: 'fill', borderRadius: '10px' }} alt="Best Deal R2 Mid" />
+                                                <img src={getAssetUrl(dr2mid.image)} style={{ width: '100%', height: 'clamp(250px, 26.8vw, 475px)', objectFit: 'fill', borderRadius: '10px' }} alt="Best Deal R2 Mid" />
                                             </a>
                                         ) : (
-                                            <img src={bestDealsR2Mid} style={{ width: '100%', height: '346px', objectFit: 'fill', borderRadius: '10px' }} alt="Best Deal R2 Mid" />
+                                            <img src={bestDealsR2Mid} style={{ width: '100%', height: 'clamp(250px, 26.8vw, 475px)', objectFit: 'fill', borderRadius: '10px' }} alt="Best Deal R2 Mid" />
                                         )}
                                         {/* Video Play Button Overlay */}
                                         <div style={{
@@ -1080,13 +1113,13 @@ const Home = () => {
                                     </div>
 
                                     {/* Right Advertisement */}
-                                    <div style={{ flex: '1 1 240px', maxWidth: '291px' }}>
+                                    <div style={{ position: 'relative' }}>
                                         {dr2c2 ? (
                                             <a href={getSliderLink(dr2c2)}>
-                                                <img src={getAssetUrl(dr2c2.image)} style={{ width: '100%', height: '346px', objectFit: 'fill', borderRadius: '10px' }} alt="Best Deal R2 Right" />
+                                                <img src={getAssetUrl(dr2c2.image)} style={{ width: '100%', height: 'clamp(250px, 26.8vw, 475px)', objectFit: 'fill', borderRadius: '10px' }} alt="Best Deal R2 Right" />
                                             </a>
                                         ) : (
-                                            <img src={bestDealsR2Right} style={{ width: '100%', height: '346px', objectFit: 'fill', borderRadius: '10px' }} alt="Best Deal R2 Right" />
+                                            <img src={bestDealsR2Right} style={{ width: '100%', height: 'clamp(250px, 26.8vw, 475px)', objectFit: 'fill', borderRadius: '10px' }} alt="Best Deal R2 Right" />
                                         )}
                                     </div>
                                 </div>
@@ -1103,7 +1136,7 @@ const Home = () => {
                                 </div>
                                 <div ref={homeDealsScrollRef} className="d-flex flex-nowrap overflow-auto" style={{ gap: '16px', paddingBottom: '5px', scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
                                     {dealBanners.map((banner, idx) => (
-                                        <div key={idx} style={{ width: '312px', height: '159px', flexShrink: 0, borderRadius: '9px', overflow: 'hidden' }}>
+                                        <div key={idx} style={{ width: '312px', height: '159px', flexShrink: 0, borderRadius: '9px', overflow: 'hidden', position: 'relative' }}>
                                             <a href={getSliderLink(banner)}>
                                                 <img src={getAssetUrl(banner.image)} alt={banner.name || ''} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                                             </a>
@@ -1121,7 +1154,7 @@ const Home = () => {
 
             {/* 9. 4-Column Compact Products Section */}
             <section className="section-padding mb-10 mt-10">
-                <div style={{ maxWidth: '1236px', margin: '0 auto', padding: '0 15px' }}>
+                <div style={{ maxWidth: 'var(--yf-container-max)', margin: '0 auto', padding: '0 var(--yf-container-pad)' }}>
                     {isMainLoading ? (
                         !isMobile ? (
                             <div className="row text-start">
@@ -1328,16 +1361,16 @@ const Home = () => {
                 if (items.length === 0) return null;
                 return (
                     <section key={section.id} className="section-padding" style={{ background: '#F2FFD6', margin: '20px 0', padding: '30px 0' }}>
-                        <div style={{ maxWidth: '1236px', margin: '0 auto', padding: '0 15px' }} className="wow animate__animated animate__fadeIn">
+                        <div style={{ maxWidth: 'var(--yf-container-max)', margin: '0 auto', padding: '0 var(--yf-container-pad)' }} className="wow animate__animated animate__fadeIn">
                             <div className="section-title" style={{ marginBottom: '10px', display: 'block' }}>
-                                <h3 style={{ color: '#0A6738', fontFamily: 'Poppins, sans-serif', fontSize: '32px', fontWeight: 600, lineHeight: '40px', marginBottom: '10px', textTransform: 'capitalize' }}>
+                                <h3 style={{ color: '#0A6738', fontFamily: 'Poppins, sans-serif', fontSize: 'clamp(22px, 2.1vw, 34px)', fontWeight: 600, lineHeight: '1.25', marginBottom: '10px', textTransform: 'capitalize' }}>
                                     {section.name}
                                 </h3>
                             </div>
-                            <div className="d-flex flex-nowrap overflow-auto mb-2" style={{ gap: '20px', paddingBottom: '15px', justifyContent: items.length * 311 - 20 > 1200 ? 'flex-start' : 'center' }}>
+                            <div className="d-flex flex-nowrap overflow-auto mb-2" style={{ gap: 'clamp(14px, 1.4vw, 24px)', paddingBottom: '15px', justifyContent: items.length > 4 ? 'flex-start' : 'center' }}>
                                 {items.map((item, idx) => {
                                     const cardContent = (
-                                        <div className="position-relative overflow-hidden hover-zoom-container" style={{ borderRadius: '12px', width: '291px', height: '200px', flexShrink: 0, border: '1px solid #e0e0e0', boxShadow: '0 4px 10px rgba(0,0,0,0.05)', position: 'relative' }}>
+                                        <div className="position-relative overflow-hidden hover-zoom-container" style={{ borderRadius: '12px', width: 'clamp(260px, 21.5vw, 390px)', aspectRatio: '291 / 200', flexShrink: 0, border: '1px solid #e0e0e0', boxShadow: '0 4px 10px rgba(0,0,0,0.05)', position: 'relative' }}>
                                             <img src={getAssetUrl(item.image)} alt={item.description || `Cooking ${idx + 1}`} style={{ width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 0.5s ease' }} className="hover-zoom" />
                                             {/* Video Play Button Overlay */}
                                             <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: '45px', height: '45px', background: 'rgba(255,255,255,0.85)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', boxShadow: '0 4px 8px rgba(0,0,0,0.1)' }}>
@@ -1418,94 +1451,7 @@ const Home = () => {
             })}
 
             {/* 12. Why Families Choose Section */}
-            <section className="section-padding" style={{ paddingTop: '40px', paddingBottom: '0px' }}>
-                <div style={{ maxWidth: '1236px', margin: '0 auto', padding: '0 15px' }}>
-                    <h3 className="why-choose-title global-heading-style" style={{ color: '#0A6738', fontFamily: 'Poppins, sans-serif', fontWeight: 700, marginBottom: '30px' }}>Why Families Choose Yogi’s Farms</h3>
-
-                    <div className="why-choose-banner" style={{ position: 'relative', width: '100%', borderRadius: '15px', overflow: 'hidden', marginBottom: '40px' }}>
-                        <img src={whyChooseBg} alt="Why Choose Background" style={{ width: '100%', height: 'auto', display: 'block' }} />
-                        <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', textAlign: 'center', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                            <img className="why-choose-logo" src={yogisLogoWhite} alt="YogisFarms Logo" style={{ display: 'block' }} />
-                        </div>
-                    </div>
-
-                    <div className="row" style={{ marginBottom: '50px' }}>
-                        <div className="col-md-5">
-                            <p className="why-choose-desc-1" style={{ color: '#0A6738', fontSize: '16px', fontWeight: 600, lineHeight: '1.6', fontFamily: 'Poppins, sans-serif' }}>
-                                At Yogi’s Farms, we believe food should do more than simply fill your plate it should nourish your body, support your lifestyle, and earn your trust every day. Every product we create reflects our commitment to purity, authenticity, and mindful farming practices.
-                            </p>
-                        </div>
-                        <div className="col-md-7">
-                            <p className="why-choose-desc-2" style={{ color: '#666', fontSize: '14px', lineHeight: '1.6', fontFamily: 'Poppins, sans-serif' }}>
-                                In a world where convenience often compromises quality, we choose a different path. From carefully selected farms to traditional processing methods, every step is guided by transparency, care, and responsibility. We don’t believe in unnecessary shortcuts or excessive processing we believe in food the way nature intended.
-                            </p>
-                        </div>
-                    </div>
-
-                    <div className="row text-start why-choose-points-grid flex-nowrap flex-md-wrap overflow-auto auto-scroll-container" style={{ paddingBottom: '0px' }}>
-                        <div className="col-10 col-sm-6 col-md-4 mb-30" style={{ flexShrink: 0 }}>
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
-                                <div style={{ width: '60px', height: '60px', borderRadius: '50%', background: '#F2FFD6', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                    <img src={iconApproval} alt="Real Sourcing" style={{ width: '30px' }} />
-                                </div>
-                                <h4 style={{ fontSize: '18px', fontWeight: 700, color: '#0A6738', margin: 0 }}>Real Sourcing, Never Bulk Trading</h4>
-                                <p style={{ fontSize: '13px', fontWeight: 700, margin: 0, color: '#333' }}>Directly From Trusted Farms</p>
-                                <p style={{ fontSize: '13px', color: '#666', lineHeight: '1.5' }}>We work closely with responsible farmers who follow sustainable and ethical agricultural practices. Instead of purchasing anonymous bulk stock, we carefully source every ingredient to ensure traceability, consistency, and freshness in every batch.</p>
-                            </div>
-                        </div>
-                        <div className="col-10 col-sm-6 col-md-4 mb-30" style={{ flexShrink: 0 }}>
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
-                                <div style={{ width: '60px', height: '60px', borderRadius: '50%', background: '#F2FFD6', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                    <img src={iconGears} alt="Naturally Processed" style={{ width: '30px' }} />
-                                </div>
-                                <h4 style={{ fontSize: '18px', fontWeight: 700, color: '#0A6738', margin: 0 }}>Naturally Processed</h4>
-                                <p style={{ fontSize: '13px', fontWeight: 700, margin: 0, color: '#333' }}>Keeping Nature Intact</p>
-                                <p style={{ fontSize: '13px', color: '#666', lineHeight: '1.5' }}>Our products are processed with minimal intervention to preserve their natural nutrients, aroma, taste, and texture. We avoid excessive refining and artificial enhancement, allowing you to enjoy food in its purest form.</p>
-                            </div>
-                        </div>
-                        <div className="col-10 col-sm-6 col-md-4 mb-30" style={{ flexShrink: 0 }}>
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
-                                <div style={{ width: '60px', height: '60px', borderRadius: '50%', background: '#F2FFD6', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                    <img src={iconVision} alt="Complete Transparency" style={{ width: '30px' }} />
-                                </div>
-                                <h4 style={{ fontSize: '18px', fontWeight: 700, color: '#0A6738', margin: 0 }}>Complete Transparency</h4>
-                                <p style={{ fontSize: '13px', fontWeight: 700, margin: 0, color: '#333' }}>Honest Food You Can Trust</p>
-                                <p style={{ fontSize: '13px', color: '#666', lineHeight: '1.5' }}>From sourcing to packaging, we maintain complete clarity about what goes into our products. No hidden ingredients, misleading claims, or unnecessary chemicals only clean, authentic food for your family.</p>
-                            </div>
-                        </div>
-                        <div className="col-10 col-sm-6 col-md-4 mb-30" style={{ flexShrink: 0 }}>
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
-                                <div style={{ width: '60px', height: '60px', borderRadius: '50%', background: '#F2FFD6', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                    <img src={iconQuality} alt="Quality" style={{ width: '30px' }} />
-                                </div>
-                                <h4 style={{ fontSize: '18px', fontWeight: 700, color: '#0A6738', margin: 0 }}>No Compromise on Quality</h4>
-                                <p style={{ fontSize: '13px', fontWeight: 700, margin: 0, color: '#333' }}>Crafted With Care</p>
-                                <p style={{ fontSize: '13px', color: '#666', lineHeight: '1.5' }}>We believe quality should never be sacrificed for mass production. Every batch is carefully handled and inspected to maintain purity, freshness, and consistency that you can rely on every day.</p>
-                            </div>
-                        </div>
-                        <div className="col-10 col-sm-6 col-md-4 mb-30" style={{ flexShrink: 0 }}>
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
-                                <div style={{ width: '60px', height: '60px', borderRadius: '50%', background: '#F2FFD6', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                    <img src={iconHome} alt="Everyday Homes" style={{ width: '30px' }} />
-                                </div>
-                                <h4 style={{ fontSize: '18px', fontWeight: 700, color: '#0A6738', margin: 0 }}>Made for Everyday Homes</h4>
-                                <p style={{ fontSize: '13px', fontWeight: 700, margin: 0, color: '#333' }}>Simple, Healthy Living</p>
-                                <p style={{ fontSize: '13px', color: '#666', lineHeight: '1.5' }}>Our products are thoughtfully created for real families and daily kitchens. We focus on delivering nutritious essentials that support balanced lifestyles and wholesome meals.</p>
-                            </div>
-                        </div>
-                        <div className="col-10 col-sm-6 col-md-4 mb-30" style={{ flexShrink: 0 }}>
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
-                                <div style={{ width: '60px', height: '60px', borderRadius: '50%', background: '#F2FFD6', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                    <img src={iconValues} alt="Honest Value" style={{ width: '30px' }} />
-                                </div>
-                                <h4 style={{ fontSize: '18px', fontWeight: 700, color: '#0A6738', margin: 0 }}>Honest Value</h4>
-                                <p style={{ fontSize: '13px', fontWeight: 700, margin: 0, color: '#333' }}>Pay for Purity, Not Promotions</p>
-                                <p style={{ fontSize: '13px', color: '#666', lineHeight: '1.5' }}>We invest in better sourcing and better ingredients instead of flashy marketing. This allows us to deliver genuine value through quality products that truly matter.</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
+            <WhyChooseSection heading="Why Families Choose Yogi’s Farms" />
 
             {/* 10. Feature Banners (Perks) */}
             <FeatureBanners />

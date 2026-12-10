@@ -101,7 +101,7 @@ const Contact = () => {
             </div>
 
             <div className="page-content pt-50 pb-50">
-                <div className="container" style={{ maxWidth: '1236px', paddingLeft: '15px', paddingRight: '15px' }}>
+                <div className="container" style={{ maxWidth: 'var(--yf-container-max)', paddingLeft: 'var(--yf-container-pad)', paddingRight: 'var(--yf-container-pad)' }}>
                     <div className="row">
                         {/* Left Column: Contact Information */}
                         <div className="col-lg-6 mb-40">

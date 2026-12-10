@@ -218,7 +218,8 @@ router.delete('/seo/*', requireAdmin, async (req, res) => {
             `seo_${pageKey}_title`,
             `seo_${pageKey}_description`,
             `seo_${pageKey}_keywords`,
-            `seo_${pageKey}_og_image`
+            `seo_${pageKey}_og_image`,
+            `seo_${pageKey}_canonical`
           ]
         }
       }

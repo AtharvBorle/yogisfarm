@@ -1,8 +1,11 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { getAssetUrl } from '../api';
+import { useImageLightbox } from '../context/ImageLightboxContext';
+import ImageZoomButton from './ImageZoomButton';
 
 const ProductSmallCard = ({ product }) => {
+    const { openLightbox } = useImageLightbox();
     const variants = product.variants || [];
     const firstStockedVariant = variants.find(v => v.stock > 0) || variants[0];
     const hasVariants = variants.length > 0;
@@ -25,7 +28,7 @@ const ProductSmallCard = ({ product }) => {
             onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'var(--yf-bg-light)'}
             onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
         >
-            <figure style={{ width: '80px', flexShrink: 0, margin: 0 }}>
+            <figure style={{ width: '80px', flexShrink: 0, margin: 0, position: 'relative' }}>
                 <Link to={`/product/${product.slug}`}>
                     <img 
                         src={getAssetUrl(product.image)} 
@@ -39,6 +42,15 @@ const ProductSmallCard = ({ product }) => {
                         }} 
                     />
                 </Link>
+                <ImageZoomButton
+                    size="sm"
+                    ariaLabel={`View full image of ${product.name}`}
+                    onClick={() => openLightbox({
+                        images: [getAssetUrl(product.image)],
+                        initialIndex: 0,
+                        title: product.name
+                    })}
+                />
             </figure>
             <div style={{ flex: 1, minWidth: 0 }}>
                 <h6 style={{ margin: '0 0 5px 0', lineHeight: '1.4' }}>

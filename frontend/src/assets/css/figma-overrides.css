@@ -8,6 +8,53 @@
   --font-inter: 'Inter', sans-serif;
   --font-roboto: 'Roboto', sans-serif;
   --font-paytone: 'Paytone One', sans-serif;
+  --yf-container-max: min(95.5vw, 1800px);
+  --yf-container-pad: clamp(12px, 1.4vw, 28px);
+}
+
+.yf-container {
+  width: 100%;
+  max-width: var(--yf-container-max);
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: var(--yf-container-pad);
+  padding-right: var(--yf-container-pad);
+  box-sizing: border-box;
+}
+
+@media (min-width: 992px) {
+  .container {
+    max-width: var(--yf-container-max) !important;
+    padding-left: var(--yf-container-pad) !important;
+    padding-right: var(--yf-container-pad) !important;
+    box-sizing: border-box;
+  }
+
+  .product-cart-wrap .product-content {
+    padding: clamp(10px, 0.9vw, 16px) !important;
+  }
+  .product-cart-wrap .product-title {
+    font-size: clamp(14px, 1.15vw, 19px) !important;
+  }
+  .product-cart-wrap .stars-text {
+    font-size: clamp(13px, 0.98vw, 16px) !important;
+  }
+  .product-cart-wrap .reviews-text {
+    font-size: clamp(11px, 0.82vw, 13px) !important;
+  }
+  .product-cart-wrap .price-text {
+    font-size: clamp(15px, 1.22vw, 20px) !important;
+  }
+  .product-cart-wrap .discount-text {
+    font-size: clamp(11px, 0.85vw, 13px) !important;
+  }
+  .product-cart-wrap .add-cart .btn-buy,
+  .product-cart-wrap .add-cart .qty-controls,
+  .product-cart-wrap .add-cart button {
+    width: clamp(66px, 5vw, 84px) !important;
+    height: clamp(30px, 2.3vw, 38px) !important;
+    font-size: clamp(11px, 0.88vw, 14px) !important;
+  }
 }
 
 /* Typography Overrides */
@@ -48,6 +95,12 @@ h1, h2, h3, h4, h5, h6, .title {
   height: 112px !important;
   object-fit: cover !important;
   border: 1px solid #F9F9F9 !important;
+}
+@media (min-width: 768px) {
+  .popular-categories figure img {
+    width: clamp(92px, 7.6vw, 132px) !important;
+    height: clamp(92px, 7.6vw, 132px) !important;
+  }
 }
 
 /* ── Header Search Bar ── */
@@ -97,7 +150,7 @@ h1, h2, h3, h4, h5, h6, .title {
 .header-middle .main-menu ul li a {
   text-transform: uppercase !important;
   font-family: var(--font-poppins) !important;
-  font-size: 15px !important;
+  font-size: clamp(13px, 0.98vw, 16px) !important;
   font-weight: 600 !important;
   color: var(--yf-primary-dark) !important;
   white-space: nowrap !important;

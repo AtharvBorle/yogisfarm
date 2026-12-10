@@ -227,7 +227,7 @@ const Blogs = () => {
       </div>
 
       {/* Main Grid Content */}
-      <div style={{ maxWidth: '1236px', margin: '0 auto', padding: '20px 15px 60px 15px', position: 'relative', zIndex: 2 }}>
+      <div style={{ maxWidth: 'var(--yf-container-max)', margin: '0 auto', padding: '20px var(--yf-container-pad) 60px var(--yf-container-pad)', position: 'relative', zIndex: 2 }}>
         
         {/* Filter / Category Selector Bar */}
         <div style={{ 

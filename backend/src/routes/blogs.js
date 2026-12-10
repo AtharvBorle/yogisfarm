@@ -692,12 +692,42 @@ router.put('/:id', requireAdmin, async (req, res) => {
 
     await cleanRemovedBlogImages(exists, data);
 
-    const updatedBlog = await prisma.blogPost.update({
-      where: { id },
-      data
+    const updatedBlog = await prisma.$transaction(async (tx) => {
+      const updated = await tx.blogPost.update({
+        where: { id },
+        data
+      });
+
+      // Migrate custom SEO settings if the blog slug changed
+      if (exists.slug && updated.slug && exists.slug !== updated.slug) {
+        const suffixes = ['_title', '_description', '_keywords', '_og_image', '_canonical'];
+        for (const suffix of suffixes) {
+          const oldKey = `seo_blogs/${exists.slug}${suffix}`;
+          const newKey = `seo_blogs/${updated.slug}${suffix}`;
+          const existingOld = await tx.setting.findUnique({ where: { key: oldKey } });
+          if (!existingOld) continue;
+
+          const existingNew = await tx.setting.findUnique({ where: { key: newKey } });
+          if (!existingNew) {
+            await tx.setting.update({
+              where: { id: existingOld.id },
+              data: { key: newKey }
+            });
+          } else if (!existingNew.value && existingOld.value) {
+            await tx.setting.update({
+              where: { id: existingNew.id },
+              data: { value: existingOld.value }
+            });
+            await tx.setting.delete({ where: { id: existingOld.id } });
+          }
+        }
+      }
+
+      return updated;
     });
 
     cache.delStartWith('blogs:');
+    cache.delStartWith('settings:');
 
     res.json({ status: true, message: 'Blog updated successfully', blog: updatedBlog });
   } catch (e) {

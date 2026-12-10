@@ -2,13 +2,16 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
+import { useImageLightbox } from '../context/ImageLightboxContext';
 import { getAssetUrl } from '../api';
 import QuickViewModal from './QuickViewModal';
+import ImageZoomButton from './ImageZoomButton';
 
 const ProductCard = ({ product }) => {
     const [showQuickView, setShowQuickView] = useState(false);
     const { addToCart, cartItems, updateQuantity, removeFromCart } = useCart();
     const { toggleWishlist, isInWishlist } = useWishlist();
+    const { openLightbox } = useImageLightbox();
 
     const variants = product.variants || [];
     const firstStockedVariant = variants.find(v => v.stock > 0) || variants[0];
@@ -45,7 +48,7 @@ const ProductCard = ({ product }) => {
     return (
         <div className="product-cart-wrap" style={{ 
             width: '100%',
-            maxWidth: '291px', 
+            maxWidth: '100%', 
             height: 'auto', 
             borderRadius: '11px', 
             border: '1px solid #D5D5D5', 
@@ -134,7 +137,7 @@ const ProductCard = ({ product }) => {
                         width: 100% !important;
                         max-width: 180px !important;
                         margin: 0 auto !important;
-                        height: 180px !important;
+                        height: auto !important;
                         border-radius: 5.59px !important;
                         border: 0.509px solid #D5D5D5 !important;
                         box-sizing: border-box !important;
@@ -143,7 +146,7 @@ const ProductCard = ({ product }) => {
                         padding: 3px 3px 0 3px !important;
                     }
                     .product-cart-wrap .img-wrapper {
-                        aspect-ratio: 160 / 102 !important;
+                        aspect-ratio: 1 / 1 !important;
                         height: auto !important;
                         width: 100% !important;
                         border-radius: 4.56px !important;
@@ -245,6 +248,16 @@ const ProductCard = ({ product }) => {
                         font-weight: bold !important;
                         line-height: 1 !important;
                     }
+                    .product-cart-wrap .yf-image-zoom-btn {
+                        width: 22px !important;
+                        height: 22px !important;
+                        top: 4px !important;
+                        right: 4px !important;
+                    }
+                    .product-cart-wrap .yf-image-zoom-btn svg {
+                        width: 13px !important;
+                        height: 13px !important;
+                    }
                 }
             `}} />
 
@@ -255,7 +268,7 @@ const ProductCard = ({ product }) => {
             }}>
                 <div className="img-wrapper" style={{
                     width: '100%',
-                    aspectRatio: '281 / 187',
+                    aspectRatio: '1 / 1',
                     position: 'relative',
                     borderRadius: '9px',
                     overflow: 'hidden',
@@ -269,6 +282,26 @@ const ProductCard = ({ product }) => {
                             style={{ width: '100%', height: '100%', objectFit: 'cover' }} 
                         />
                     </Link>
+
+                    <ImageZoomButton
+                        size="md"
+                        ariaLabel={`View full image of ${product.name}`}
+                        onClick={() => {
+                            const rawImgs = [];
+                            if (product.image) rawImgs.push(product.image);
+                            if (Array.isArray(product.images)) {
+                                product.images.forEach(im => {
+                                    const val = im?.image || im;
+                                    if (val && !rawImgs.includes(val)) rawImgs.push(val);
+                                });
+                            }
+                            openLightbox({
+                                images: rawImgs.map(im => getAssetUrl(im)),
+                                initialIndex: 0,
+                                title: product.name
+                            });
+                        }}
+                    />
                     
                     <div className="product-hover-actions">
                         <a aria-label="Add To Wishlist" data-tooltip="Add To Wishlist" onClick={(e) => { e.preventDefault(); toggleWishlist(product.id); }} href="#!">

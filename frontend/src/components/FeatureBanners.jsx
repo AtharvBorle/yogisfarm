@@ -254,7 +254,7 @@ export const CorePillars = () => {
 
     return (
         <section style={{ background: '#FFF', overflow: 'hidden', paddingTop: '40px', paddingBottom: '40px' }}>
-            <div className="container" style={{ maxWidth: '1236px' }}>
+            <div className="container" style={{ maxWidth: 'var(--yf-container-max)' }}>
                 {/* Desktop Grid View */}
                 {!isMobile && (
                     <div className="row text-center">
@@ -304,7 +304,7 @@ export const PartnerLogos = () => {
     /*
     return (
         <section className="section-padding pb-5 mb-5" style={{ background: '#FFF' }}>
-            <div className="container text-center" style={{ maxWidth: '1236px' }}>
+            <div className="container text-center" style={{ maxWidth: 'var(--yf-container-max)' }}>
                 <h3 className="global-heading-style" style={{ color: '#0A6738', fontFamily: 'Poppins, sans-serif', fontWeight: 700, marginBottom: '50px' }}>
                     You Can Find Us On
                 </h3>

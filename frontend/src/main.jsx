@@ -5,6 +5,7 @@ import App from './App.jsx';
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
 import { WishlistProvider } from './context/WishlistContext';
+import { ImageLightboxProvider } from './context/ImageLightboxContext';
 import { Toaster } from 'react-hot-toast';
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
@@ -16,8 +17,10 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       <AuthProvider>
         <WishlistProvider>
           <CartProvider>
-            <App />
-            <Toaster position="bottom-right" />
+            <ImageLightboxProvider>
+              <App />
+              <Toaster position="bottom-right" />
+            </ImageLightboxProvider>
           </CartProvider>
         </WishlistProvider>
       </AuthProvider>

@@ -244,3 +244,103 @@ input[type="number"] {
   appearance: textfield;
 }
 
+/* Product Description Rich Text Editor & View Modal Styles */
+.product-desc-editor-content h1,
+.product-desc-editor-content h2,
+.product-desc-editor-content h3,
+.product-desc-editor-content h4,
+.product-desc-editor-content h5,
+.product-desc-editor-content h6 {
+  color: #0A6738 !important;
+  font-family: 'Poppins', sans-serif !important;
+  font-weight: 700 !important;
+  line-height: 1.35;
+  margin-top: 18px;
+  margin-bottom: 8px;
+}
+.product-desc-editor-content > *:first-child {
+  margin-top: 0 !important;
+}
+.product-desc-editor-content h1 { font-size: 24px; }
+.product-desc-editor-content h2 { font-size: 20px; }
+.product-desc-editor-content h3 { font-size: 18px; }
+.product-desc-editor-content h4 { font-size: 16px; }
+.product-desc-editor-content h5,
+.product-desc-editor-content h6 { font-size: 15px; }
+.product-desc-editor-content p {
+  color: #4A4A4A;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14.5px;
+  line-height: 1.75;
+  margin-top: 0;
+  margin-bottom: 12px;
+}
+.product-desc-editor-content b,
+.product-desc-editor-content strong {
+  font-weight: 700;
+}
+.product-desc-editor-content p b,
+.product-desc-editor-content p strong,
+.product-desc-editor-content li b,
+.product-desc-editor-content li strong {
+  color: #1a1a1a;
+}
+.product-desc-editor-content i,
+.product-desc-editor-content em {
+  font-style: italic !important;
+}
+.product-desc-editor-content u {
+  text-decoration: underline !important;
+}
+.product-desc-editor-content s,
+.product-desc-editor-content strike {
+  text-decoration: line-through !important;
+}
+.product-desc-editor-content ul {
+  list-style-type: disc !important;
+  padding-left: 22px !important;
+  margin: 10px 0 16px 0 !important;
+}
+.product-desc-editor-content ol {
+  list-style-type: decimal !important;
+  padding-left: 22px !important;
+  margin: 10px 0 16px 0 !important;
+}
+.product-desc-editor-content li {
+  margin-bottom: 6px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14.5px;
+  color: #4A4A4A;
+  line-height: 1.7;
+}
+.product-desc-editor-content blockquote {
+  border-left: 4px solid #0A6738 !important;
+  background-color: #F8F9FA !important;
+  padding: 10px 16px !important;
+  margin: 12px 0 !important;
+  color: #4A4A4A !important;
+  font-style: italic !important;
+}
+.product-desc-editor-content a {
+  color: #0A6738;
+  text-decoration: underline;
+}
+.product-desc-editor-content table {
+  width: 100% !important;
+  border-collapse: collapse !important;
+  margin: 12px 0 !important;
+  font-size: 13.5px;
+}
+.product-desc-editor-content th,
+.product-desc-editor-content td {
+  padding: 8px 10px !important;
+  border: 1px solid #D0D5DD !important;
+  color: #344054 !important;
+  text-align: left !important;
+}
+.product-desc-editor-content th {
+  background-color: #F2FFD6 !important;
+  color: #0A6738 !important;
+  font-weight: 700 !important;
+}
+
