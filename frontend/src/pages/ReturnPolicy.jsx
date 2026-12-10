@@ -96,7 +96,7 @@ const ReturnPolicy = () => {
             </div>
 
             <div className="page-content pt-50 pb-50">
-                <div className="container" style={{ maxWidth: '1236px' }}>
+                <div className="container" style={{ maxWidth: 'var(--yf-container-max)' }}>
                     <div className="mb-40">
                         <h3 style={{ color: '#0A6738', fontSize: '25px', fontWeight: 600, marginBottom: '10px' }}>YogisFarms</h3>
                         <h2 style={{ color: '#0A6738', fontSize: '25px', fontWeight: 600, marginBottom: '20px' }}>Return, Refund And Cancellation Policy</h2>

@@ -122,7 +122,7 @@ const Terms = () => {
             </div>
 
             <div className="page-content pt-50 pb-50">
-                <div className="container" style={{ maxWidth: '1236px' }}>
+                <div className="container" style={{ maxWidth: 'var(--yf-container-max)' }}>
                     <div className="mb-40">
                         <h3 style={{ color: '#0A6738', fontSize: '25px', fontWeight: 600, marginBottom: '20px' }}>Terms And Conditions</h3>
                         <p style={{ color: '#333', fontSize: '14px', fontWeight: 300, lineHeight: '24px' }}>

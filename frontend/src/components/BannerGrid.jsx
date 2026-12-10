@@ -22,11 +22,10 @@ const BannerGrid = ({ sliders, getSliderLink, columns = 4 }) => {
             <div 
                 className="row flex-nowrap flex-md-wrap overflow-auto"
                 style={{
-                    width: '1440px', // Desktop focus
-                    maxWidth: '100%',
-                    padding: '0 20px',
+                    width: '100%',
+                    maxWidth: 'var(--yf-container-max)',
+                    padding: '0 var(--yf-container-pad)',
                     marginBottom: '0',
-                    
                 }}
             >
                 {displaySliders.map(slider => (

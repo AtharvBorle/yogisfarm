@@ -4,8 +4,10 @@ import { ChevronLeft, ChevronRight, X, Plus, Minus, Trash2, Truck, Tag, Shopping
 import api, { getAssetUrl } from '../api';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
+import { useImageLightbox } from '../context/ImageLightboxContext';
 import EarnCoinsNotice from './EarnCoinsNotice';
 import RedeemPointsNotice from './RedeemPointsNotice';
+import ImageZoomButton from './ImageZoomButton';
 
 const formatCurrency = (val) => {
     const num = Number(val) || 0;
@@ -25,6 +27,7 @@ const CartDrawer = () => {
         removeFromCart
     } = useCart();
     const { user } = useAuth();
+    const { openLightbox } = useImageLightbox();
     const navigate = useNavigate();
     const billDetailsRef = useRef(null);
 
@@ -716,11 +719,11 @@ const CartDrawer = () => {
                                                             backgroundColor: '#FFFFFF'
                                                         }}
                                                     >
-                                                        <div>
+                                                        <div style={{ position: 'relative', marginBottom: '6px' }}>
                                                             <Link
                                                                 to={`/product/${prod.slug}`}
                                                                 onClick={closeCartDrawer}
-                                                                style={{ display: 'block', marginBottom: '6px' }}
+                                                                style={{ display: 'block' }}
                                                             >
                                                                 <img
                                                                     src={prod.image ? getAssetUrl(prod.image) : '/assets/imgs/theme/placeholder.png'}
@@ -734,6 +737,17 @@ const CartDrawer = () => {
                                                                     }}
                                                                 />
                                                             </Link>
+                                                            <ImageZoomButton
+                                                                size="sm"
+                                                                ariaLabel={`View full image of ${prod.name}`}
+                                                                onClick={() => openLightbox({
+                                                                    images: [getAssetUrl(prod.image || '/assets/imgs/theme/placeholder.png')],
+                                                                    initialIndex: 0,
+                                                                    title: prod.name
+                                                                })}
+                                                            />
+                                                        </div>
+                                                        <div>
                                                             <Link
                                                                 to={`/product/${prod.slug}`}
                                                                 onClick={closeCartDrawer}

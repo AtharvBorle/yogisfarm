@@ -49,9 +49,9 @@ const HeroSection = ({ sliders, getSliderLink }) => {
             <div 
                 className="hero-container"
                 style={{
-                    width: '1440px', // Desktop focus
-                    maxWidth: '100%',
-                    padding: '0 20px',
+                    width: '100%',
+                    maxWidth: 'var(--yf-container-max)',
+                    padding: '0 var(--yf-container-pad)',
                     position: 'relative'
                 }}
             >
@@ -71,7 +71,7 @@ const HeroSection = ({ sliders, getSliderLink }) => {
                                         alt={slider.name || 'Hero Banner'} 
                                         style={{ 
                                             width: '100%', 
-                                            height: '361px', // Desktop height matching Figma
+                                            height: 'clamp(220px, 28vw, 520px)',
                                             objectFit: 'cover',
                                             display: 'block'
                                         }} 

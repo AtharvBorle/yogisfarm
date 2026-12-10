@@ -145,12 +145,17 @@ app.get('*', async (req, res) => {
   try {
     let html = fs.readFileSync(indexPath, 'utf8');
 
-    const urlPath = req.path;
+    const urlPath = req.path || '/';
+    const cleanPath = (urlPath.split('?')[0].split('#')[0].replace(/\/+$/, '')) || '/';
     let seoKey = null;
+    let secondarySeoKey = null;
+    let isBlogPost = false;
+    let canonicalPath = cleanPath;
     let fallbackTitle = 'YogisFarms';
     let fallbackDesc = 'YogisFarms - Pure & Natural Farm Products';
     let fallbackKeywords = '';
     let fallbackOgImage = '';
+    let settingsMap = {};
 
     const CANONICAL_BASE = (process.env.CANONICAL_BASE_URL || process.env.FRONTEND_URL || 'https://yogisfarms.com').replace(/\/+$/, '');
 
@@ -173,146 +178,207 @@ app.get('*', async (req, res) => {
       return CANONICAL_BASE + clean;
     };
 
-    // Route matching for SEO
-    if (urlPath === '/' || urlPath === '') {
-      seoKey = 'home';
-    } else if (urlPath.startsWith('/about-us') || urlPath.startsWith('/about')) {
-      seoKey = 'about-us';
-    } else if (urlPath.startsWith('/contact-us') || urlPath.startsWith('/contact')) {
-      seoKey = 'contact-us';
-    } else if (urlPath.startsWith('/shop')) {
-      seoKey = 'shop';
-    } else if (urlPath.startsWith('/deals')) {
-      seoKey = 'deals';
-      fallbackTitle = 'Hot Deals | YogisFarms';
-      fallbackDesc = 'Explore exclusive deals, discounts, and combo offers on pure, natural farm products from YogisFarms.';
-    } else if (urlPath.startsWith('/blogs') && !urlPath.includes('/blogs/')) {
-      seoKey = 'blogs';
-    } else if (urlPath.startsWith('/cart')) {
-      seoKey = 'cart';
-    } else if (urlPath.startsWith('/checkout')) {
-      seoKey = 'checkout';
-    } else if (urlPath.startsWith('/wishlist')) {
-      seoKey = 'wishlist';
-    } else if (urlPath.startsWith('/blogs/')) {
-      const slug = urlPath.substring(7).split('?')[0];
-      seoKey = `blogs/${slug}`;
+    try {
+      // Route matching for SEO (standardized to match Dashboard SEO keys)
+      if (cleanPath === '/') {
+        seoKey = 'home';
+      } else if (cleanPath === '/about-us' || cleanPath === '/about') {
+        seoKey = 'about';
+        secondarySeoKey = 'about-us';
+      } else if (cleanPath === '/contact-us' || cleanPath === '/contact') {
+        seoKey = 'contact';
+        secondarySeoKey = 'contact-us';
+      } else if (cleanPath === '/shop' || cleanPath.startsWith('/shop/')) {
+        seoKey = 'shop';
+      } else if (cleanPath === '/deals' || cleanPath.startsWith('/deals/')) {
+        seoKey = 'deals';
+        fallbackTitle = 'Hot Deals | YogisFarms';
+        fallbackDesc = 'Explore exclusive deals, discounts, and combo offers on pure, natural farm products from YogisFarms.';
+      } else if (cleanPath === '/blogs' || cleanPath === '/blog') {
+        seoKey = 'blogs';
+      } else if (cleanPath === '/cart') {
+        seoKey = 'cart';
+      } else if (cleanPath === '/checkout') {
+        seoKey = 'checkout';
+      } else if (cleanPath === '/wishlist') {
+        seoKey = 'wishlist';
+      } else if (
+        (cleanPath.startsWith('/blogs/') && !cleanPath.startsWith('/blogs/admin')) ||
+        cleanPath.startsWith('/blog/')
+      ) {
+        isBlogPost = true;
+        const rawParam = cleanPath.startsWith('/blogs/')
+          ? cleanPath.substring(7)
+          : cleanPath.substring(6);
+        let slugOrId = rawParam;
+        try { slugOrId = decodeURIComponent(rawParam); } catch { /* ignore */ }
 
-      const blog = await prisma.blogPost.findUnique({
-        where: { slug }
-      });
-      if (blog) {
-        fallbackTitle = blog.title;
-        fallbackDesc = blog.description || '';
-        fallbackKeywords = blog.tags || '';
-        fallbackOgImage = blog.image || '';
-      }
-    } else if (urlPath.startsWith('/blog/')) {
-      const slug = urlPath.substring(6).split('?')[0];
-      seoKey = `blogs/${slug}`;
+        seoKey = `blogs/${slugOrId}`;
 
-      const blog = await prisma.blogPost.findUnique({
-        where: { slug }
-      });
-      if (blog) {
-        fallbackTitle = blog.title;
-        fallbackDesc = blog.description || '';
-        fallbackKeywords = blog.tags || '';
-        fallbackOgImage = blog.image || '';
-      }
-    } else if (urlPath.startsWith('/product/')) {
-      const slug = urlPath.substring(9).split('?')[0];
-      seoKey = `product/${slug}`;
+        let blog = await prisma.blogPost.findUnique({ where: { slug: slugOrId } });
+        if (!blog && /^\d+$/.test(slugOrId)) {
+          blog = await prisma.blogPost.findUnique({ where: { id: Number(slugOrId) } });
+        }
+        if (blog) {
+          if (blog.slug) {
+            seoKey = `blogs/${blog.slug}`;
+            canonicalPath = `/blogs/${blog.slug}`;
+            if (`blogs/${slugOrId}` !== seoKey) {
+              secondarySeoKey = `blogs/${slugOrId}`;
+            } else if (blog.id) {
+              secondarySeoKey = `blogs/${blog.id}`;
+            }
+          }
+          fallbackTitle = blog.title || fallbackTitle;
+          fallbackDesc = blog.description || fallbackDesc;
+          fallbackKeywords = blog.tags || '';
+          fallbackOgImage = blog.image || '';
+        }
+      } else if (cleanPath.startsWith('/product/')) {
+        const rawParam = cleanPath.substring(9);
+        let slugOrId = rawParam;
+        try { slugOrId = decodeURIComponent(rawParam); } catch { /* ignore */ }
 
-      const product = await prisma.product.findUnique({
-        where: { slug }
-      });
-      if (product) {
-        fallbackTitle = product.name;
-        fallbackDesc = product.description || '';
-        fallbackOgImage = product.image || '';
-        if (product.categoryId) {
-          const category = await prisma.category.findUnique({
-            where: { id: product.categoryId }
+        seoKey = `product/${slugOrId}`;
+
+        let product = await prisma.product.findUnique({
+          where: { slug: slugOrId },
+          include: { category: true }
+        });
+        if (!product && /^\d+$/.test(slugOrId)) {
+          product = await prisma.product.findUnique({
+            where: { id: Number(slugOrId) },
+            include: { category: true }
           });
-          if (category) {
-            fallbackKeywords = category.name;
+        }
+        if (product) {
+          if (product.slug) {
+            seoKey = `product/${product.slug}`;
+            canonicalPath = `/product/${product.slug}`;
+            if (`product/${slugOrId}` !== seoKey) {
+              secondarySeoKey = `product/${slugOrId}`;
+            } else if (product.id) {
+              secondarySeoKey = `product/${product.id}`;
+            }
+          }
+          fallbackTitle = product.name || fallbackTitle;
+          const strippedDesc = (product.description || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+          fallbackDesc = strippedDesc ? strippedDesc.slice(0, 160) : fallbackDesc;
+          fallbackOgImage = product.image || '';
+          if (product.category?.name) {
+            fallbackKeywords = product.category.name;
           }
         }
       }
-    }
 
-    let title = fallbackTitle;
-    let description = fallbackDesc;
-    let keywords = fallbackKeywords;
-    let ogImage = fallbackOgImage;
-
-    if (seoKey) {
-      const dbSettings = await prisma.setting.findMany({
-        where: {
-          key: {
-            in: [
-              `seo_${seoKey}_title`,
-              `seo_${seoKey}_description`,
-              `seo_${seoKey}_keywords`,
-              `seo_${seoKey}_og_image`,
-              `seo_${seoKey}_canonical`
-            ]
-          }
+      if (seoKey) {
+        const keyList = [
+          `seo_${seoKey}_title`,
+          `seo_${seoKey}_description`,
+          `seo_${seoKey}_keywords`,
+          `seo_${seoKey}_og_image`,
+          `seo_${seoKey}_canonical`
+        ];
+        if (secondarySeoKey && secondarySeoKey !== seoKey) {
+          keyList.push(
+            `seo_${secondarySeoKey}_title`,
+            `seo_${secondarySeoKey}_description`,
+            `seo_${secondarySeoKey}_keywords`,
+            `seo_${secondarySeoKey}_og_image`,
+            `seo_${secondarySeoKey}_canonical`
+          );
         }
-      });
 
-      const settingsMap = {};
-      dbSettings.forEach(s => {
-        settingsMap[s.key] = s.value;
-      });
+        const dbSettings = await prisma.setting.findMany({
+          where: { key: { in: keyList } }
+        });
 
-      title = settingsMap[`seo_${seoKey}_title`] || title;
-      description = settingsMap[`seo_${seoKey}_description`] || description;
-      keywords = settingsMap[`seo_${seoKey}_keywords`] || keywords;
-      ogImage = settingsMap[`seo_${seoKey}_og_image`] || ogImage;
+        dbSettings.forEach(s => {
+          settingsMap[s.key] = s.value;
+        });
+      }
+    } catch (seoErr) {
+      console.error('SEO metadata lookup error (falling back to defaults):', seoErr);
     }
+
+    const pickSetting = (suffix) => {
+      if (!seoKey) return '';
+      const primary = settingsMap[`seo_${seoKey}_${suffix}`];
+      if (primary && String(primary).trim()) return String(primary).trim();
+      if (secondarySeoKey) {
+        const secondary = settingsMap[`seo_${secondarySeoKey}_${suffix}`];
+        if (secondary && String(secondary).trim()) return String(secondary).trim();
+      }
+      return '';
+    };
+
+    const title = pickSetting('title') || fallbackTitle;
+    const description = pickSetting('description') || fallbackDesc;
+    const keywords = pickSetting('keywords') || fallbackKeywords;
+    const ogImage = pickSetting('og_image') || fallbackOgImage;
+    const customCanonical = pickSetting('canonical');
 
     // Escape dynamic HTML injection content safely
     const escapeHtml = (unsafe) => {
-      return (unsafe || '')
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
+      return String(unsafe || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
     };
 
     const makeAbsoluteUrl = (url) => {
-      if (!url) return '';
-      if (url.startsWith('http://') || url.startsWith('https://')) return url;
+      if (!url || !String(url).trim()) return '';
+      const trimmed = String(url).trim();
+      if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) return trimmed;
       const host = req.get('host');
       const protocol = req.protocol;
-      return `${protocol}://${host}${url}`;
+      if (!host) return `${CANONICAL_BASE}${trimmed.startsWith('/') ? '' : '/'}${trimmed}`;
+      return `${protocol}://${host}${trimmed.startsWith('/') ? '' : '/'}${trimmed}`;
     };
 
+    const absOgImage = makeAbsoluteUrl(ogImage);
     const cleanTitle = escapeHtml(title);
     const cleanDesc = escapeHtml(description);
     const cleanKeywords = escapeHtml(keywords);
-    const cleanOgImage = escapeHtml(makeAbsoluteUrl(ogImage));
-    const canonical = (seoKey && settingsMap[`seo_${seoKey}_canonical`]) || computeCanonicalUrl(urlPath);
+    const cleanOgImage = escapeHtml(absOgImage);
+    const canonical = computeCanonicalUrl(canonicalPath, customCanonical);
     const cleanCanonical = escapeHtml(canonical);
+    const ogType = isBlogPost ? 'article' : 'website';
+    const twitterCard = absOgImage ? 'summary_large_image' : 'summary';
 
-    // Strip existing title, description, keywords, og:image, og:url and canonical tags
-    html = html.replace(/<title>[\s\S]*?<\/title>/gi, '');
-    html = html.replace(/<meta\s+[^>]*name=["']description["'][^>]*>/gi, '');
-    html = html.replace(/<meta\s+[^>]*property=["']description["'][^>]*>/gi, '');
-    html = html.replace(/<meta\s+[^>]*name=["']keywords["'][^>]*>/gi, '');
-    html = html.replace(/<meta\s+[^>]*property=["']og:image["'][^>]*>/gi, '');
-    html = html.replace(/<meta\s+[^>]*property=["']og:url["'][^>]*>/gi, '');
-    html = html.replace(/<link\s+[^>]*rel=["']canonical["'][^>]*>/gi, '');
+    // Strip existing managed SEO tags to avoid duplicates
+    html = html.replace(/<title[^>]*>[\s\S]*?<\/title>/gi, '');
+    html = html.replace(/<meta\s+[^>]*name\s*=\s*["']description["'][^>]*>/gi, '');
+    html = html.replace(/<meta\s+[^>]*property\s*=\s*["']description["'][^>]*>/gi, '');
+    html = html.replace(/<meta\s+[^>]*name\s*=\s*["']keywords["'][^>]*>/gi, '');
+    html = html.replace(/<meta\s+[^>]*property\s*=\s*["']og:(?:title|description|image|url|type)["'][^>]*>/gi, '');
+    html = html.replace(/<meta\s+[^>]*(?:name|property)\s*=\s*["']twitter:(?:card|title|description|image)["'][^>]*>/gi, '');
+    html = html.replace(/<link\s+[^>]*rel\s*=\s*["']canonical["'][^>]*>/gi, '');
 
-    // Inject the new tags right after <head>
-    const seoTags = `\n    <title>${cleanTitle}</title>\n    <meta name="description" content="${cleanDesc}">\n    <meta property="description" content="${cleanDesc}">\n    <meta name="keywords" content="${cleanKeywords}">\n    <meta property="og:image" content="${cleanOgImage}">\n    <meta property="og:url" content="${cleanCanonical}">\n    <link rel="canonical" href="${cleanCanonical}">`;
+    const tagLines = [
+      `<title>${cleanTitle}</title>`,
+      cleanDesc ? `<meta name="description" content="${cleanDesc}" />` : '',
+      cleanDesc ? `<meta property="description" content="${cleanDesc}" />` : '',
+      cleanKeywords ? `<meta name="keywords" content="${cleanKeywords}" />` : '',
+      `<meta property="og:type" content="${ogType}" />`,
+      `<meta property="og:title" content="${cleanTitle}" />`,
+      cleanDesc ? `<meta property="og:description" content="${cleanDesc}" />` : '',
+      cleanOgImage ? `<meta property="og:image" content="${cleanOgImage}" />` : '',
+      `<meta property="og:url" content="${cleanCanonical}" />`,
+      `<meta name="twitter:card" content="${twitterCard}" />`,
+      `<meta name="twitter:title" content="${cleanTitle}" />`,
+      cleanDesc ? `<meta name="twitter:description" content="${cleanDesc}" />` : '',
+      cleanOgImage ? `<meta name="twitter:image" content="${cleanOgImage}" />` : '',
+      `<link rel="canonical" href="${cleanCanonical}" />`
+    ].filter(Boolean);
 
-    html = html.replace('<head>', `<head>${seoTags}`);
+    const seoTags = `\n    ${tagLines.join('\n    ')}`;
+    html = html.replace(/<head([^>]*)>/i, `<head$1>${seoTags}`);
 
     res.setHeader('Content-Type', 'text/html');
+    res.setHeader('Cache-Control', 'no-cache');
     res.send(html);
   } catch (err) {
     console.error('Error generating dynamic HTML:', err);

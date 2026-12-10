@@ -30,6 +30,8 @@ import {
 import { CorePillars, Testimonials, PartnerLogos } from '../components/FeatureBanners';
 import FloatingSidebar from '../components/FloatingSidebar';
 import { useSEO } from '../hooks/useSEO';
+import { useImageLightbox } from '../context/ImageLightboxContext';
+import ImageZoomButton from '../components/ImageZoomButton';
 
 const NextArrow = (props) => {
     const { className, style, onClick } = props;
@@ -81,6 +83,7 @@ const Product = () => {
     const [mainImage, setMainImage] = useState(null);
     const { addToCart, cartItems, updateQuantity, removeFromCart } = useCart();
     const { toggleWishlist, isInWishlist } = useWishlist();
+    const { openLightbox } = useImageLightbox();
     const navigate = useNavigate();
     const { user } = useAuth();
     const [newRating, setNewRating] = useState(5);
@@ -92,7 +95,9 @@ const Product = () => {
     useSEO({
         key: product ? `product/${product.slug || product.id}` : null,
         title: product ? product.name : 'Product Details',
-        description: product ? product.description : '',
+        description: product && product.description
+            ? product.description.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160)
+            : '',
         keywords: product ? `${product.name}, ${product.category?.name || ''}` : '',
         ogImage: product ? product.image : ''
     });
@@ -295,6 +300,19 @@ const Product = () => {
                                         <div className="product-image-slider-details">
                                             <figure className="border-radius-10" style={{ border: '1px solid #eee', overflow: 'hidden', position: 'relative' }}>
                                                 <img src={getAssetUrl(mainImage)} alt={product.name} style={{ width: '100%', objectFit: 'contain', aspectRatio: '1/1' }} />
+                                                <ImageZoomButton
+                                                    size="lg"
+                                                    ariaLabel={`View full image of ${product.name}`}
+                                                    onClick={() => {
+                                                        const galleryImgs = allImages.length > 0 ? allImages : [mainImage || product.image].filter(Boolean);
+                                                        const activeIdx = Math.max(0, galleryImgs.indexOf(mainImage));
+                                                        openLightbox({
+                                                            images: galleryImgs.map(im => getAssetUrl(im)),
+                                                            initialIndex: activeIdx,
+                                                            title: product.name
+                                                        });
+                                                    }}
+                                                />
                                                 {badge && (
                                                     <div style={{ position: 'absolute', top: 0, left: 0, background: '#0A6738', color: '#fff', padding: '8px 15px', borderRadius: '0 0 20px 0', fontSize: '14px', fontWeight: '600', fontFamily: 'Poppins' }}>
                                                         {badge}
@@ -495,11 +513,135 @@ const Product = () => {
                             {/* Product Description & Information Flow */}
                             <div className="product-info mt-60" style={{ fontFamily: 'Poppins, sans-serif' }}>
                                 {/* Description Section */}
-                                <div id="description" className="mb-50">
-                                    <h3 style={{ color: '#0A6738', fontSize: '24px', fontWeight: '700', marginBottom: '20px', borderBottom: '2px solid #F2FFD6', paddingBottom: '10px', display: 'inline-block' }}>Description</h3>
-                                    <div style={{ fontSize: '15px', color: '#555', lineHeight: '1.8', textAlign: 'justify' }}>
-                                        {product.description || 'No description available.'}
-                                    </div>
+                                <style dangerouslySetInnerHTML={{ __html: `
+                                    .product-description-body h1,
+                                    .product-description-body h2,
+                                    .product-description-body h3,
+                                    .product-description-body h4,
+                                    .product-description-body h5,
+                                    .product-description-body h6 {
+                                        color: #0A6738 !important;
+                                        font-family: 'Poppins', sans-serif !important;
+                                        font-weight: 700 !important;
+                                        line-height: 1.35;
+                                        margin-top: 22px;
+                                        margin-bottom: 8px;
+                                    }
+                                    .product-description-body > *:first-child {
+                                        margin-top: 0 !important;
+                                    }
+                                    .product-description-body h1 { font-size: 24px; }
+                                    .product-description-body h2 { font-size: 20px; }
+                                    .product-description-body h3 { font-size: 18px; }
+                                    .product-description-body h4 { font-size: 16px; }
+                                    .product-description-body h5,
+                                    .product-description-body h6 { font-size: 15px; }
+                                    .product-description-body p {
+                                        color: #4A4A4A;
+                                        font-family: 'Poppins', sans-serif;
+                                        font-size: 15px;
+                                        line-height: 1.75;
+                                        margin-top: 0;
+                                        margin-bottom: 14px;
+                                    }
+                                    .product-description-body b,
+                                    .product-description-body strong {
+                                        font-weight: 700;
+                                    }
+                                    .product-description-body p b,
+                                    .product-description-body p strong,
+                                    .product-description-body li b,
+                                    .product-description-body li strong {
+                                        color: #1a1a1a;
+                                    }
+                                    .product-description-body i,
+                                    .product-description-body em {
+                                        font-style: italic !important;
+                                    }
+                                    .product-description-body u {
+                                        text-decoration: underline !important;
+                                    }
+                                    .product-description-body s,
+                                    .product-description-body strike {
+                                        text-decoration: line-through !important;
+                                    }
+                                    .product-description-body ul {
+                                        list-style-type: disc !important;
+                                        padding-left: 22px !important;
+                                        margin: 12px 0 18px 0 !important;
+                                    }
+                                    .product-description-body ol {
+                                        list-style-type: decimal !important;
+                                        padding-left: 22px !important;
+                                        margin: 12px 0 18px 0 !important;
+                                    }
+                                    .product-description-body ul li {
+                                        list-style-type: disc !important;
+                                        margin-bottom: 8px;
+                                        font-family: 'Poppins', sans-serif;
+                                        font-size: 15px;
+                                        color: #4A4A4A;
+                                        line-height: 1.7;
+                                    }
+                                    .product-description-body ol li {
+                                        list-style-type: decimal !important;
+                                        margin-bottom: 8px;
+                                        font-family: 'Poppins', sans-serif;
+                                        font-size: 15px;
+                                        color: #4A4A4A;
+                                        line-height: 1.7;
+                                    }
+                                    .product-description-body table {
+                                        width: 100% !important;
+                                        border-collapse: collapse !important;
+                                        margin: 16px 0 20px 0 !important;
+                                        font-size: 14px;
+                                    }
+                                    .product-description-body th,
+                                    .product-description-body td {
+                                        padding: 10px 14px !important;
+                                        border: 1px solid #D0D5DD !important;
+                                        color: #344054 !important;
+                                        text-align: left !important;
+                                        vertical-align: top;
+                                    }
+                                    .product-description-body th {
+                                        background-color: #F2FFD6 !important;
+                                        color: #0A6738 !important;
+                                        font-weight: 700 !important;
+                                    }
+                                    .product-description-body blockquote {
+                                        border-left: 4px solid #0A6738 !important;
+                                        background-color: #F8F9FA !important;
+                                        padding: 14px 20px !important;
+                                        margin: 16px 0 !important;
+                                        color: #4A4A4A !important;
+                                        font-style: italic !important;
+                                        border-radius: 0 6px 6px 0;
+                                    }
+                                    .product-description-body a {
+                                        color: #0A6738;
+                                        text-decoration: underline;
+                                    }
+                                `}} />
+                                <div id="description" className="mb-50" style={{ border: '1px solid #EAEAEA', borderRadius: '10px', padding: 'clamp(18px, 2.2vw, 30px)', backgroundColor: '#FFFFFF' }}>
+                                    <h3 style={{ color: '#0A6738', fontSize: '24px', fontWeight: '700', marginBottom: '18px', borderBottom: '2px solid #F2FFD6', paddingBottom: '10px', display: 'inline-block' }}>Description</h3>
+                                    {product.description ? (
+                                        /<\/?[a-z][\s\S]*>/i.test(product.description) ? (
+                                            <div
+                                                className="product-description-body"
+                                                dangerouslySetInnerHTML={{ __html: product.description }}
+                                            />
+                                        ) : (
+                                            <div style={{ fontSize: '15px', color: '#4A4A4A', lineHeight: '1.8', whiteSpace: 'pre-line' }}>
+                                                {product.description}
+                                            </div>
+                                        )
+                                    ) : (
+                                        <div style={{ fontSize: '15px', color: '#555', lineHeight: '1.8' }}>
+                                            No description available.
+                                        </div>
+                                    )}
                                 </div>
 
                                 {/* Features Section */}
@@ -716,57 +858,93 @@ const Product = () => {
                                     <div className="col-12">
                                         <h3 style={{ color: '#0A6738', fontSize: '24px', fontWeight: '700', marginBottom: '30px', borderBottom: '2px solid #F2FFD6', paddingBottom: '10px', display: 'inline-block' }}>Related Products</h3>
                                     </div>
-                                    <div className="related-products-slider" style={{ padding: '0 20px' }}>
-                                        <Slider
-                                            key={`${product.id}-${related.length}`}
-                                            dots={false}
-                                            infinite={related.length > 3}
-                                            speed={1000}
-                                            autoplay={related.length > 3}
-                                            autoplaySpeed={3000}
-                                            slidesToShow={Math.min(3, related.length)}
-                                            slidesToScroll={1}
-                                            arrows={related.length > 1}
-                                            nextArrow={<NextArrow />}
-                                            prevArrow={<div style={{ display: 'none' }}></div>}
-                                            swipe={related.length > 1}
-                                            draggable={related.length > 1}
-                                            swipeToSlide={true}
-                                            pauseOnHover={true}
-                                            responsive={[
-                                                {
-                                                    breakpoint: 1200,
-                                                    settings: {
-                                                        slidesToShow: Math.min(3, related.length),
-                                                        slidesToScroll: 1,
-                                                        infinite: related.length > 3,
-                                                    }
-                                                },
-                                                {
-                                                    breakpoint: 992,
-                                                    settings: {
-                                                        slidesToShow: Math.min(2, related.length),
-                                                        slidesToScroll: 1,
-                                                        infinite: related.length > 2,
-                                                    }
-                                                },
-                                                {
-                                                    breakpoint: 576,
-                                                    settings: {
-                                                        slidesToShow: Math.min(2, related.length),
-                                                        slidesToScroll: 1,
-                                                        infinite: related.length > 2,
-                                                    }
-                                                }
-                                            ]}
-                                        >
+                                    <style dangerouslySetInnerHTML={{ __html: `
+                                        .related-products-grid {
+                                            display: grid;
+                                            grid-template-columns: repeat(2, minmax(0, 1fr));
+                                            gap: 12px;
+                                        }
+                                        @media (min-width: 768px) {
+                                            .related-products-grid {
+                                                grid-template-columns: repeat(3, minmax(0, 1fr));
+                                                gap: 18px;
+                                            }
+                                        }
+                                        @media (min-width: 992px) {
+                                            .related-products-grid {
+                                                grid-template-columns: repeat(4, minmax(0, 1fr));
+                                                gap: 24px;
+                                            }
+                                        }
+                                        .related-products-slider .slick-list {
+                                            margin: 0 -12px !important;
+                                        }
+                                        .related-products-slider .slick-slide {
+                                            padding: 0 12px !important;
+                                            box-sizing: border-box !important;
+                                        }
+                                    `}} />
+                                    {related.length <= 4 ? (
+                                        <div className="related-products-grid">
                                             {related.map(p => (
-                                                <div key={p.id} style={{ padding: '0 15px' }}>
+                                                <div key={p.id} style={{ minWidth: 0 }}>
                                                     <ProductCard product={p} />
                                                 </div>
                                             ))}
-                                        </Slider>
-                                    </div>
+                                        </div>
+                                    ) : (
+                                        <div className="related-products-slider" style={{ padding: '0 20px' }}>
+                                            <Slider
+                                                key={`${product.id}-${related.length}`}
+                                                dots={false}
+                                                infinite={related.length > 4}
+                                                speed={1000}
+                                                autoplay={related.length > 4}
+                                                autoplaySpeed={3000}
+                                                slidesToShow={4}
+                                                slidesToScroll={1}
+                                                arrows={true}
+                                                nextArrow={<NextArrow />}
+                                                prevArrow={<div style={{ display: 'none' }}></div>}
+                                                swipe={true}
+                                                draggable={true}
+                                                swipeToSlide={true}
+                                                pauseOnHover={true}
+                                                responsive={[
+                                                    {
+                                                        breakpoint: 1200,
+                                                        settings: {
+                                                            slidesToShow: 3,
+                                                            slidesToScroll: 1,
+                                                            infinite: related.length > 3,
+                                                        }
+                                                    },
+                                                    {
+                                                        breakpoint: 992,
+                                                        settings: {
+                                                            slidesToShow: 2,
+                                                            slidesToScroll: 1,
+                                                            infinite: related.length > 2,
+                                                        }
+                                                    },
+                                                    {
+                                                        breakpoint: 576,
+                                                        settings: {
+                                                            slidesToShow: 2,
+                                                            slidesToScroll: 1,
+                                                            infinite: related.length > 2,
+                                                        }
+                                                    }
+                                                ]}
+                                            >
+                                                {related.map(p => (
+                                                    <div key={p.id}>
+                                                        <ProductCard product={p} />
+                                                    </div>
+                                                ))}
+                                            </Slider>
+                                        </div>
+                                    )}
                                 </div>
                             )}
                         </div>

@@ -3,11 +3,14 @@ import ReactDOM from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
+import { useImageLightbox } from '../context/ImageLightboxContext';
 import api, { getAssetUrl } from '../api';
+import ImageZoomButton from './ImageZoomButton';
 
 const QuickViewModal = ({ product, onClose }) => {
     const { addToCart, cartItems, updateQuantity, removeFromCart } = useCart();
     const { toggleWishlist, isInWishlist } = useWishlist();
+    const { openLightbox } = useImageLightbox();
     const navigate = useNavigate();
 
     const [fetchedProduct, setFetchedProduct] = useState(product);
@@ -409,8 +412,28 @@ const QuickViewModal = ({ product, onClose }) => {
                     {discountPct > 0 && (
                         <div className="qv-discount-badge">{discountPct}% off</div>
                     )}
-                    <div className="qv-main-img-wrap">
+                    <div className="qv-main-img-wrap" style={{ position: 'relative' }}>
                         <img src={getAssetUrl(mainImage)} alt={fetchedProduct.name} className="qv-main-img" />
+                        <ImageZoomButton
+                            size="lg"
+                            ariaLabel={`View full image of ${fetchedProduct.name}`}
+                            onClick={() => {
+                                const qvImgs = [];
+                                if (fetchedProduct.image) qvImgs.push(fetchedProduct.image);
+                                if (Array.isArray(fetchedProduct.images)) {
+                                    fetchedProduct.images.forEach(im => {
+                                        const val = im?.image || im;
+                                        if (val && !qvImgs.includes(val)) qvImgs.push(val);
+                                    });
+                                }
+                                const idx = Math.max(0, qvImgs.indexOf(mainImage));
+                                openLightbox({
+                                    images: qvImgs.map(im => getAssetUrl(im)),
+                                    initialIndex: idx,
+                                    title: fetchedProduct.name
+                                });
+                            }}
+                        />
                     </div>
                     {fetchedProduct.images && fetchedProduct.images.length > 0 && (
                         <div className="qv-thumbnails" ref={thumbnailsRef}>

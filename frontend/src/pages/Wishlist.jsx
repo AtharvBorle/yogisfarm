@@ -4,7 +4,9 @@ import api, { getAssetUrl } from '../api';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
+import { useImageLightbox } from '../context/ImageLightboxContext';
 import FeatureBanners from '../components/FeatureBanners';
+import ImageZoomButton from '../components/ImageZoomButton';
 import toast from 'react-hot-toast';
 import useSEO from '../hooks/useSEO';
 
@@ -13,6 +15,7 @@ const Wishlist = () => {
     const { user, loading: authLoading } = useAuth();
     const { addToCart, cartItems, updateQuantity, removeFromCart } = useCart();
     const { toggleWishlist } = useWishlist();
+    const { openLightbox } = useImageLightbox();
     const [items, setItems] = useState([]);
     const [loading, setLoading] = useState(true);
     const [actionLoading, setActionLoading] = useState(false);
@@ -105,7 +108,18 @@ const Wishlist = () => {
                                             return (
                                             <tr key={item.id}>
                                                 <td className="image product-thumbnail text-start" style={{ verticalAlign: 'middle', borderBottom: '1px solid #ececec', paddingTop: '15px' }}>
-                                                    <img src={getAssetUrl(item.product.image)} alt={item.product.name} style={{ width: '80px', borderRadius: '8px', border: '1px solid #ececec' }} />
+                                                    <div style={{ position: 'relative', display: 'inline-block', width: '80px' }}>
+                                                        <img src={getAssetUrl(item.product.image)} alt={item.product.name} style={{ width: '80px', borderRadius: '8px', border: '1px solid #ececec', display: 'block' }} />
+                                                        <ImageZoomButton
+                                                            size="sm"
+                                                            ariaLabel={`View full image of ${item.product.name}`}
+                                                            onClick={() => openLightbox({
+                                                                images: [getAssetUrl(item.product.image)],
+                                                                initialIndex: 0,
+                                                                title: item.product.name
+                                                            })}
+                                                        />
+                                                    </div>
                                                 </td>
                                                 <td className="product-des product-name text-start" style={{ verticalAlign: 'middle', borderBottom: '1px solid #ececec' }}>
                                                     <h6 className="product-name mb-10"><Link to={`/product/${item.product.slug}`} style={{ color: '#046938', fontWeight: 'bold' }}>{item.product.name}</Link></h6>

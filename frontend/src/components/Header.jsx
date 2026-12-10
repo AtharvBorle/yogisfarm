@@ -151,18 +151,18 @@ const Header = () => {
             `}} />
             {/* Header Middle */}
             <div className="header-middle d-none d-lg-block" style={{ width: '100%' }}>
-                <div style={{ width: '100%', padding: '0 10px', boxSizing: 'border-box' }}>
-                    <div className="header-wrap" style={{ display: 'flex', alignItems: 'center', height: '103px', width: '100%', gap: '15px' }}>
+                <div style={{ width: '100%', maxWidth: 'var(--yf-container-max)', margin: '0 auto', padding: '0 var(--yf-container-pad)', boxSizing: 'border-box' }}>
+                    <div className="header-wrap" style={{ display: 'flex', alignItems: 'center', height: 'clamp(78px, 6.4vw, 108px)', width: '100%', gap: 'clamp(12px, 1.4vw, 24px)' }}>
                         
-                        {/* 1. Left Container - Logo sticking to left */}
+                        {/* 1. Left Container - Logo aligned to fluid container */}
                         <div style={{ flexShrink: 0, display: 'flex', justifyContent: 'flex-start', alignItems: 'center' }}>
                             <div className="logo logo-width-1" style={{ flexShrink: 0, padding: 0, margin: 0 }}>
-                                <Link to="/"><img src={headerLogo} alt="YogisFarms" style={{ height: '62px', width: 'auto', minWidth: 'unset', display: 'block' }} /></Link>
+                                <Link to="/"><img src={headerLogo} alt="YogisFarms" style={{ height: 'clamp(50px, 4.1vw, 68px)', width: 'auto', minWidth: 'unset', display: 'block' }} /></Link>
                             </div>
                         </div>
 
                         {/* 2. Center Container - Navigation Links and Search Box aligned in the center */}
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '20px', flex: 1, justifyContent: 'center' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 'clamp(14px, 1.8vw, 32px)', flex: 1, justifyContent: 'center' }}>
                             {/* Navigation Menu */}
                             <div className="header-nav d-none d-lg-flex" style={{ flexShrink: 0, padding: 0, margin: 0 }}>
                                 <style dangerouslySetInnerHTML={{
@@ -177,7 +177,7 @@ const Header = () => {
                                     .header-nav .nav-link { 
                                         color: #0A6738 !important; 
                                         transition: all 0.3s ease !important;
-                                        padding: 0 8px !important;
+                                        padding: 0 clamp(5px, 0.6vw, 12px) !important;
                                     }
                                     .header-nav .nav-link:hover { 
                                         color: #B2D33D !important; 
@@ -196,26 +196,26 @@ const Header = () => {
                                 `}} />
                                 <div className="main-menu main-menu-padding-1 main-menu-lh-2 d-none d-lg-block font-heading">
                                     <nav>
-                                        <ul style={{ display: 'flex', gap: '6px', margin: 0, padding: 0, listStyle: 'none', whiteSpace: 'nowrap' }}>
-                                            <li><Link to="/" className={`nav-link ${isActive('/') ? 'active' : ''}`} style={{ fontSize: '14px', fontFamily: 'Poppins, sans-serif', textTransform: 'uppercase', fontWeight: 600 }}>Home</Link></li>
-                                            <li><Link to="/about-us" className={`nav-link ${isActive('/about-us') ? 'active' : ''}`} style={{ fontSize: '14px', fontFamily: 'Poppins, sans-serif', textTransform: 'uppercase', fontWeight: 600 }}>About Us</Link></li>
-                                            <li><Link to="/deals" className={`nav-link ${isActive('/deals') ? 'active' : ''}`} style={{ fontSize: '14px', fontFamily: 'Poppins, sans-serif', textTransform: 'uppercase', fontWeight: 600 }}>Deals</Link></li>
-                                            <li><Link to="/shop" className={`nav-link ${isActive('/shop') ? 'active' : ''}`} style={{ fontSize: '14px', fontFamily: 'Poppins, sans-serif', textTransform: 'uppercase', fontWeight: 600 }}>Shop</Link></li>
-                                            <li><Link to="/contact-us" className={`nav-link ${isActive('/contact-us') ? 'active' : ''}`} style={{ fontSize: '14px', fontFamily: 'Poppins, sans-serif', textTransform: 'uppercase', fontWeight: 600 }}>Contact Us</Link></li>
+                                        <ul style={{ display: 'flex', gap: 'clamp(4px, 0.7vw, 14px)', margin: 0, padding: 0, listStyle: 'none', whiteSpace: 'nowrap' }}>
+                                            <li><Link to="/" className={`nav-link ${isActive('/') ? 'active' : ''}`} style={{ fontSize: 'clamp(13px, 0.98vw, 16px)', fontFamily: 'Poppins, sans-serif', textTransform: 'uppercase', fontWeight: 600 }}>Home</Link></li>
+                                            <li><Link to="/about-us" className={`nav-link ${isActive('/about-us') ? 'active' : ''}`} style={{ fontSize: 'clamp(13px, 0.98vw, 16px)', fontFamily: 'Poppins, sans-serif', textTransform: 'uppercase', fontWeight: 600 }}>About Us</Link></li>
+                                            <li><Link to="/deals" className={`nav-link ${isActive('/deals') ? 'active' : ''}`} style={{ fontSize: 'clamp(13px, 0.98vw, 16px)', fontFamily: 'Poppins, sans-serif', textTransform: 'uppercase', fontWeight: 600 }}>Deals</Link></li>
+                                            <li><Link to="/shop" className={`nav-link ${isActive('/shop') ? 'active' : ''}`} style={{ fontSize: 'clamp(13px, 0.98vw, 16px)', fontFamily: 'Poppins, sans-serif', textTransform: 'uppercase', fontWeight: 600 }}>Shop</Link></li>
+                                            <li><Link to="/contact-us" className={`nav-link ${isActive('/contact-us') ? 'active' : ''}`} style={{ fontSize: 'clamp(13px, 0.98vw, 16px)', fontFamily: 'Poppins, sans-serif', textTransform: 'uppercase', fontWeight: 600 }}>Contact Us</Link></li>
                                         </ul>
                                     </nav>
                                 </div>
                             </div>
 
                             {/* Search Bar - Flexibly sized */}
-                            <div ref={searchRef} style={{ flex: 1, minWidth: '200px', maxWidth: '350px', position: 'relative' }}>
-                                <form onSubmit={handleSearch} style={{ display: 'flex', alignItems: 'center', backgroundColor: '#F2F2F2', borderRadius: '5px', height: '45px', border: '1px solid #E2E2E2', width: '100%' }}>
+                            <div ref={searchRef} style={{ flex: 1, minWidth: '200px', maxWidth: 'clamp(280px, 26vw, 460px)', position: 'relative' }}>
+                                <form onSubmit={handleSearch} style={{ display: 'flex', alignItems: 'center', backgroundColor: '#F2F2F2', borderRadius: '5px', height: 'clamp(38px, 2.95vw, 48px)', border: '1px solid #E2E2E2', width: '100%' }}>
                                     <div style={{ position: 'relative', flexShrink: 0 }}>
                                         <div
                                             onClick={(e) => { e.preventDefault(); e.stopPropagation(); setCatOpen(!catOpen); }}
-                                            style={{ display: 'flex', alignItems: 'center', padding: '0 8px', height: '45px', cursor: 'pointer', borderRight: '1px solid #D9D9D9', gap: '4px', minWidth: '60px', justifyContent: 'center' }}
+                                            style={{ display: 'flex', alignItems: 'center', padding: '0 clamp(6px, 0.65vw, 12px)', height: 'clamp(38px, 2.95vw, 48px)', cursor: 'pointer', borderRight: '1px solid #D9D9D9', gap: '4px', minWidth: 'clamp(50px, 4.2vw, 72px)', justifyContent: 'center' }}
                                         >
-                                            <span style={{ fontSize: '12px', color: '#555', fontFamily: 'Poppins, sans-serif', whiteSpace: 'nowrap' }}>{selectedCategory ? categories.find(c => c.slug === selectedCategory)?.name || 'All' : 'All'}</span>
+                                            <span style={{ fontSize: 'clamp(11px, 0.85vw, 13px)', color: '#555', fontFamily: 'Poppins, sans-serif', whiteSpace: 'nowrap' }}>{selectedCategory ? categories.find(c => c.slug === selectedCategory)?.name || 'All' : 'All'}</span>
                                             <svg width="10" height="6" viewBox="0 0 10 6" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 1L5 5L9 1" stroke="#0A6738" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
                                         </div>
                                         {catOpen && (
@@ -240,8 +240,8 @@ const Header = () => {
                                             </div>
                                         )}
                                     </div>
-                                    <input type="text" value={keyword} onChange={(e) => setKeyword(e.target.value)} placeholder="Search for Product" style={{ flex: 1, minWidth: 0, width: '100%', border: 'none', outline: 'none', background: 'transparent', padding: '0 10px', fontSize: '13px', fontFamily: 'Poppins, sans-serif', color: '#333', height: '100%' }} />
-                                    <button type="submit" className="search-btn-no-radius" style={{ flexShrink: 0, width: '90px', height: '45px', background: '#0A6738', border: 'none', color: '#fff', fontSize: '12px', fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '5px', borderRadius: '0 5px 5px 0' }}>
+                                    <input type="text" value={keyword} onChange={(e) => setKeyword(e.target.value)} placeholder="Search for Product" style={{ flex: 1, minWidth: 0, width: '100%', border: 'none', outline: 'none', background: 'transparent', padding: '0 10px', fontSize: 'clamp(12px, 0.9vw, 14px)', fontFamily: 'Poppins, sans-serif', color: '#333', height: '100%' }} />
+                                    <button type="submit" className="search-btn-no-radius" style={{ flexShrink: 0, width: 'clamp(78px, 6.2vw, 104px)', height: 'clamp(38px, 2.95vw, 48px)', background: '#0A6738', border: 'none', color: '#fff', fontSize: 'clamp(11px, 0.85vw, 13px)', fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '5px', borderRadius: '0 5px 5px 0' }}>
                                         <svg width="12" height="12" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M14.5 14.5L10.5 10.5M12 6.5C12 9.53757 9.53757 12 6.5 12C3.46243 12 1 9.53757 1 6.5C1 3.46243 3.46243 1 6.5 1C9.53757 1 12 3.46243 12 6.5Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
                                         SEARCH
                                     </button>
@@ -277,8 +277,8 @@ const Header = () => {
                                         display: flex !important;
                                         flex-direction: column !important;
                                         align-items: center !important;
-                                        min-width: 55px !important;
-                                        max-width: 65px !important;
+                                        min-width: clamp(46px, 3.6vw, 66px) !important;
+                                        max-width: clamp(54px, 4.2vw, 74px) !important;
                                         cursor: pointer !important;
                                         transition: transform 0.2s ease !important;
                                         padding: 0 !important;
@@ -288,8 +288,8 @@ const Header = () => {
                                         transform: translateY(-2px) !important;
                                     }
                                     .header-action-right .action-icon-svg {
-                                        width: 24px !important;
-                                        height: 24px !important;
+                                        width: clamp(20px, 1.6vw, 27px) !important;
+                                        height: clamp(20px, 1.6vw, 27px) !important;
                                         fill: #B2D33D !important;
                                     }
                                     .header-action-right .header-action-icon-2 {
@@ -315,14 +315,14 @@ const Header = () => {
                                     }
                                     .header-action-right .action-label {
                                         color: #B2D33D !important;
-                                        font-size: 12px !important;
+                                        font-size: clamp(11px, 0.82vw, 13px) !important;
                                         font-weight: 600 !important;
                                         margin-top: 3px !important;
                                         text-transform: capitalize !important;
                                         white-space: nowrap !important;
                                     }
                                     .header-action-right .header-action-2 {
-                                        gap: 15px !important;
+                                        gap: clamp(10px, 1.1vw, 20px) !important;
                                         align-items: center !important;
                                     }
                                     .header-action-right .profile-dropdown-container {
