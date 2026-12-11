@@ -25,7 +25,8 @@ import {
     History,
     IndianRupee,
     ChevronLeft,
-    ChevronRight
+    ChevronRight,
+    ChevronDown
 } from 'lucide-react';
 import { CorePillars, Testimonials, PartnerLogos } from '../components/FeatureBanners';
 import FloatingSidebar from '../components/FloatingSidebar';
@@ -362,12 +363,36 @@ const Product = () => {
 
                                         <h2 className="title-detail" style={{ color: '#0A6738', fontSize: '32px', fontWeight: '600', textTransform: 'capitalize', marginBottom: '10px' }}>{product.name}</h2>
                                         
-                                        <div className="mb-20" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: '4px', background: '#fff', border: '1px solid #eee', padding: '4px 10px', borderRadius: '20px' }}>
+                                        <div className="mb-20" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', background: '#fff', border: '1px solid #E5E7EB', padding: '4px 12px', borderRadius: '20px' }}>
                                                 <Star size={16} fill="#FFCD0F" color="#FFCD0F" />
-                                                <span style={{ fontWeight: '600', fontSize: '14px' }}>{avgRatingRaw.toFixed(1)}</span>
+                                                <span style={{ fontWeight: '600', fontSize: '14px', color: '#7A7A7A' }}>{avgRatingRaw.toFixed(1)}</span>
                                             </div>
-                                            <span className="font-small text-muted">({product.reviews?.length || 0} reviews)</span>
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    const reviewsEl = document.getElementById('reviews');
+                                                    if (reviewsEl) {
+                                                        reviewsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                                                    }
+                                                }}
+                                                style={{
+                                                    display: 'inline-flex',
+                                                    alignItems: 'center',
+                                                    gap: '4px',
+                                                    background: 'transparent',
+                                                    border: 'none',
+                                                    padding: '4px 6px',
+                                                    cursor: 'pointer',
+                                                    color: '#0A6738',
+                                                    fontWeight: '600',
+                                                    fontSize: '15px',
+                                                    fontFamily: 'Poppins, sans-serif'
+                                                }}
+                                            >
+                                                <span>reviews</span>
+                                                <ChevronDown size={17} strokeWidth={2.2} color="#0A6738" />
+                                            </button>
                                         </div>
 
                                         <div className="product-price-cover mb-25">
@@ -685,7 +710,7 @@ const Product = () => {
                                 </div>
 
                                 {/* Reviews Section */}
-                                <div id="reviews" className="mb-60">
+                                <div id="reviews" className="mb-60" style={{ scrollMarginTop: '110px' }}>
                                     <h3 style={{ color: '#0A6738', fontSize: '24px', fontWeight: '700', marginBottom: '40px', borderBottom: '2px solid #F2FFD6', paddingBottom: '10px', display: 'inline-block' }}>Reviews</h3>
                                     <div className="row">
                                         <div className="col-lg-5 mb-40">

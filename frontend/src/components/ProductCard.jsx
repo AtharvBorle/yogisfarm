@@ -180,8 +180,9 @@ const ProductCard = ({ product }) => {
                         letter-spacing: 0.2px !important;
                     }
                     .product-cart-wrap .reviews-text {
-                        font-size: 5px !important;
-                        color: #9B9B9B !important;
+                        font-size: 7px !important;
+                        color: #8E8E8E !important;
+                        font-weight: 500 !important;
                     }
                     .product-cart-wrap .price-btn-row {
                         display: flex !important;
@@ -204,8 +205,9 @@ const ProductCard = ({ product }) => {
                         line-height: 1 !important;
                     }
                     .product-cart-wrap .discount-text {
-                        font-size: 6px !important;
-                        color: #FF0000 !important;
+                        font-size: 7px !important;
+                        color: #8E8E8E !important;
+                        text-decoration: line-through !important;
                         line-height: 1 !important;
                         white-space: nowrap !important;
                     }
@@ -356,20 +358,21 @@ const ProductCard = ({ product }) => {
                     <Link to={`/product/${product.slug}`} style={{ color: '#253D4E' }}>{product.name}</Link>
                 </h2>
 
-                {/* Stars and Reviews */}
+                {/* Stars and Rating */}
                 <div className="rating-reviews-row" style={{ 
                     display: 'flex',
                     alignItems: 'center',
-                    gap: '8px',
+                    gap: '6px',
                     marginBottom: '15px'
                 }}>
                     <span className="stars-text" style={{ color: '#FFB800', fontSize: '13px', letterSpacing: '1px' }}>{starString}</span>
                     <span className="reviews-text" style={{ 
-                        fontSize: '11px', 
-                        color: '#B6B6B6', 
+                        fontSize: '12px', 
+                        fontWeight: 500,
+                        color: '#8E8E8E', 
                         fontFamily: 'Poppins'
                     }}>
-                        ({reviews.length} Reviews)
+                        {avgRatingRaw.toFixed(1)}
                     </span>
                 </div>
 
@@ -382,7 +385,7 @@ const ProductCard = ({ product }) => {
                     flexWrap: 'wrap',
                     gap: '5px'
                 }}>
-                    <div className="price-wrapper" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <div className="price-wrapper" style={{ display: 'flex', alignItems: 'baseline', gap: '8px' }}>
                         <span className="price-text" style={{ 
                             fontSize: 'clamp(14px, 4vw, 18px)', 
                             fontWeight: 'bold', 
@@ -393,13 +396,16 @@ const ProductCard = ({ product }) => {
                             ₹{!isNaN(parseFloat(price)) ? parseFloat(price).toFixed(2) : '0.00'}
                         </span>
                         
-                        {oldPrice && (
+                        {oldPrice && parseFloat(oldPrice) > parseFloat(price) && (
                             <span className="discount-text" style={{ 
-                                fontSize: 'clamp(10px, 2.5vw, 11px)', 
-                                color: '#FF0000', 
-                                fontFamily: 'Poppins'
+                                fontSize: 'clamp(11px, 3vw, 14px)', 
+                                fontWeight: 500,
+                                color: '#8E8E8E', 
+                                textDecoration: 'line-through',
+                                fontFamily: 'Poppins',
+                                lineHeight: '1'
                             }}>
-                                {Math.round(((parseFloat(oldPrice) - parseFloat(price)) / parseFloat(oldPrice)) * 100)}% Off
+                                ₹{parseFloat(oldPrice) % 1 === 0 ? parseFloat(oldPrice).toFixed(0) : parseFloat(oldPrice).toFixed(2)}
                             </span>
                         )}
                     </div>
