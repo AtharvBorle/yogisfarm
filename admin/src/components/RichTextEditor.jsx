@@ -63,45 +63,58 @@ const cleanPastedHtml = (rawHtml) => {
     }
   });
 
-  // Convert Word list paragraphs into semantic <ul> / <ol>
-  const elements = Array.from(body.children);
+  // Convert Word list paragraphs into semantic <ul> / <ol> (works inside WordSection wrappers too)
+  const listParagraphs = Array.from(body.querySelectorAll('p, div')).filter((el) => {
+    const cls = (el.getAttribute('class') || '').toLowerCase();
+    const style = (el.getAttribute('style') || '').toLowerCase().replace(/\s+/g, '');
+    return cls.includes('msolistparagraph') || style.includes('mso-list:');
+  });
+
   let activeList = null;
   let activeListType = null;
+  let activeListParent = null;
 
-  elements.forEach((el) => {
-    const cls = (el.getAttribute('class') || '').toLowerCase();
-    const style = (el.getAttribute('style') || '').toLowerCase();
-    const isWordList = cls.includes('msolistparagraph') || style.includes('mso-list:');
+  listParagraphs.forEach((el) => {
+    const parent = el.parentNode;
+    if (!parent) return;
 
-    if (isWordList) {
-      const rawText = el.textContent.trim();
-      const isNumbered = /^[0-9]+[.)]|^[a-zA-Z][.)]|^[ivxIVX]+[.)]/.test(rawText);
-      const listType = isNumbered ? 'ol' : 'ul';
+    const rawText = el.textContent.trim();
+    const isNumbered = /^[0-9]+[.)]|^[a-zA-Z][.)]|^[ivxIVX]+[.)]/.test(rawText);
+    const listType = isNumbered ? 'ol' : 'ul';
 
-      const spans = Array.from(el.querySelectorAll('span'));
-      for (const span of spans) {
-        const sStyle = (span.getAttribute('style') || '').toLowerCase();
-        const sText = span.textContent.trim();
-        if (sStyle.includes('mso-list:ignore') || sStyle.includes('symbol') || /^[·•o\-–—]$/.test(sText) || /^[0-9]+[.)]$/.test(sText)) {
-          span.parentNode.removeChild(span);
-          break;
-        }
+    const spans = Array.from(el.querySelectorAll('span'));
+    for (const span of spans) {
+      const sStyle = (span.getAttribute('style') || '').toLowerCase().replace(/\s+/g, '');
+      const sText = span.textContent.trim();
+      if (
+        sStyle.includes('mso-list:ignore') ||
+        sStyle.includes('symbol') ||
+        sStyle.includes('wingdings') ||
+        /^[·•o\-–—\u00a7\uf0a7\uf0b7]$/.test(sText) ||
+        /^[0-9]+[.)]$/.test(sText)
+      ) {
+        span.parentNode.removeChild(span);
       }
-
-      if (!activeList || activeListType !== listType) {
-        activeList = doc.createElement(listType);
-        activeListType = listType;
-        el.parentNode.insertBefore(activeList, el);
-      }
-
-      const li = doc.createElement('li');
-      li.innerHTML = el.innerHTML.trim();
-      activeList.appendChild(li);
-      el.parentNode.removeChild(el);
-    } else {
-      activeList = null;
-      activeListType = null;
     }
+
+    const prevSibling = el.previousElementSibling;
+    const isContiguous =
+      activeList &&
+      activeListType === listType &&
+      activeListParent === parent &&
+      prevSibling === activeList;
+
+    if (!isContiguous) {
+      activeList = doc.createElement(listType);
+      activeListType = listType;
+      activeListParent = parent;
+      parent.insertBefore(activeList, el);
+    }
+
+    const li = doc.createElement('li');
+    li.innerHTML = el.innerHTML.trim();
+    activeList.appendChild(li);
+    parent.removeChild(el);
   });
 
   const cleanNode = (node) => {
@@ -128,6 +141,7 @@ const cleanPastedHtml = (rawHtml) => {
       }
       node.removeAttribute('id');
 
+      const insideHeading = Boolean(node.closest('h1, h2, h3, h4, h5, h6'));
       const styleAttr = node.getAttribute('style');
       if (styleAttr) {
         const validRules = [];
@@ -137,10 +151,15 @@ const cleanPastedHtml = (rawHtml) => {
           if (colonIdx === -1) continue;
           const prop = rule.substring(0, colonIdx).trim().toLowerCase();
           const val = rule.substring(colonIdx + 1).trim();
+          const valLower = val.toLowerCase();
 
           if (prop.startsWith('mso-') || prop.startsWith('-mso-') || prop.startsWith('tab-stops')) continue;
           // Drop pasted white/dark page background fills from external docs
-          if ((prop === 'background-color' || prop === 'background') && !val.toLowerCase().includes('yellow')) {
+          if ((prop === 'background-color' || prop === 'background') && !valLower.includes('yellow')) {
+            continue;
+          }
+          // Let headings use site green (#0A6738) rather than pasted Word default black/windowtext
+          if (prop === 'color' && (valLower === 'windowtext' || (insideHeading && (valLower === 'black' || valLower === '#000' || valLower === '#000000' || valLower === 'rgb(0, 0, 0)')))) {
             continue;
           }
 
