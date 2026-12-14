@@ -241,7 +241,10 @@ const Payment = () => {
                     sessionStorage.removeItem('applied_coupon');
                     navigate(`/order-success/${res.data.orderNumber}`);
                 }
-            } else { toast.error(res.data.message); }
+            } else {
+                toast.error(res.data.message);
+                fetchCart({ silent: true });
+            }
         } catch (err) { toast.error(err.response?.data?.message || 'Failed to place order'); }
         finally { setLoading(false); }
     };

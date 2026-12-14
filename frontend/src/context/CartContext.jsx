@@ -84,6 +84,9 @@ export const CartProvider = ({ children }) => {
         if (response.data.message) {
           toast.error(response.data.message);
         }
+        if (myVersion === mutationVersionRef.current) {
+          await fetchCart({ silent: true, version: myVersion });
+        }
       }
     } catch (error) {
       setCartItems(previousItems);

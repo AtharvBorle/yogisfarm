@@ -113,6 +113,7 @@ const Product = () => {
             // For new and edited products, include variants/benefits/features as JSON string
             if (formData.variants.length > 0) {
                 payload.variants = JSON.stringify(formData.variants.map(v => ({
+                    ...(v.id ? { id: v.id } : {}),
                     name: v.name, price: parseFloat(v.price || 0),
                     salePrice: v.salePrice ? parseFloat(v.salePrice) : null,
                     stock: parseInt(v.stock || 0)
