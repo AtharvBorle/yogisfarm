@@ -78,8 +78,44 @@ router.post('/place', requireLogin, async (req, res) => {
       });
     }
 
+    // Validate every cart item has an active product, valid variant, >0 price, and enough stock before pricing/checkout
+    const cartItemsCheck = await prisma.cart.findMany({
+      where: { userId },
+      include: { product: true, variant: true }
+    });
+    if (cartItemsCheck.length === 0) {
+      return res.json({ status: false, message: 'Cart is empty' });
+    }
+    for (const ci of cartItemsCheck) {
+      if (!ci.product || !ci.variantId || !ci.variant) {
+        return res.json({
+          status: false,
+          message: 'One or more items in your cart are no longer available; please remove and re-add them.'
+        });
+      }
+      const unitPrice = parseFloat(ci.variant.salePrice || ci.variant.price);
+      if (isNaN(unitPrice) || unitPrice <= 0) {
+        return res.json({
+          status: false,
+          message: 'One or more items in your cart have an invalid price; please remove and re-add them.'
+        });
+      }
+      if (ci.variant.stock < ci.quantity) {
+        return res.json({
+          status: false,
+          message: `${ci.product.name} (${ci.variant.name}) has only ${ci.variant.stock} unit(s) left in stock.`
+        });
+      }
+    }
+
     // === USE CENTRALIZED PRICING ENGINE ===
     const pricing = await calculateOrderTotals(userId, 'userId', couponCode || null, Boolean(useYogisPoints));
+    if (!pricing || pricing.offerPriceSum <= 0 || !pricing.orderItems || pricing.orderItems.length === 0) {
+      return res.json({
+        status: false,
+        message: 'One or more items in your cart are no longer available; please remove and re-add them.'
+      });
+    }
     
     // === STRICT INVOICE VALIDATION ASSERTIONS (Point 8) ===
     let sumOfItemTotals = 0;
@@ -118,8 +154,98 @@ router.post('/place', requireLogin, async (req, res) => {
         receipt: orderNumber,
       });
 
-      // Create the pending order record in the database immediately
-      const order = await prisma.order.create({
+      // Atomically create the pending online order and hold/redeem Yogis Points
+      await prisma.$transaction(async (tx) => {
+        const order = await tx.order.create({
+          data: {
+            userId, orderNumber,
+            addressId: address.id,
+            addressName: address.name, addressPhone: address.phone,
+            addressText: address.address, addressCity: address.city,
+            addressState: address.state, addressPincode: address.pincode,
+            addressType: address.addressType || 'Home',
+            subtotal: pricing.subtotal, shipping: pricing.shipping,
+            discount: pricing.discountAmount + (pricing.yogisPointsDiscount || 0),
+            discountType: pricing.discountType,
+            yogisPointsUsed: pricing.yogisPointsUsed || 0,
+            yogisPointsDiscount: pricing.yogisPointsDiscount || 0,
+            tax: pricing.totalTax,
+            shippingTotal: pricing.shippingTotal, shippingTaxable: pricing.shippingTaxable, shippingGST: pricing.shippingGST,
+            grandTotal: pricing.grandTotal,
+            taxName: 'GST', taxRate: null,
+            total: pricing.total, couponCode: (pricing.coupon ? pricing.coupon.code : null), orderNote: orderNote || null,
+            paymentMethod: 'online',
+            orderStatus: 'pending',
+            paymentStatus: 'pending',
+            paymentDescription: JSON.stringify({
+              razorpay_order_id: razorpayOrder.id,
+              cartItemIds: pricing.cartItemIds,
+              appliedCouponId: pricing.appliedCouponId
+            }),
+            items: {
+              create: pricing.orderItems.map(item => ({
+                name: item.name,
+                variant: item.variant,
+                brand: item.brand,
+                quantity: item.quantity,
+                price: item.price,
+                mrp: item.mrp,
+                productDiscount: item.productDiscount,
+                orderDiscount: item.orderDiscount,
+                taxableValue: item.taxableValue,
+                taxRate: item.gstRate,
+                gstAmount: item.gstAmount,
+                cgst: item.cgst,
+                sgst: item.sgst,
+                gst: item.gstAmount,
+                hsnCode: item.hsnCode,
+                total: item.total,
+                ...(item.productId ? { product: { connect: { id: item.productId } } } : {})
+              }))
+            }
+          }
+        });
+
+        if (pricing.yogisPointsUsed > 0) {
+          await redeemPointsAtomic(userId, order.id, pricing.yogisPointsUsed, pricing.yogisPointsDiscount, tx);
+        }
+      });
+
+      return res.json({
+        status: true,
+        message: 'Payment gateway ready',
+        razorpayOrder,
+        orderNumber,
+        key: process.env.RAZORPAY_KEY_ID
+      });
+    }
+
+    // ─── COD: Create order, deduct variant stock, redeem points, and clear cart atomically ───
+    const orderNumber = await generateOrderNumber();
+
+    const order = await prisma.$transaction(async (tx) => {
+      // Deduct variant stock atomically first (prevents overselling & missing-variant orders)
+      for (const ci of pricing.cartItemIds) {
+        if (!ci.variantId) {
+          throw new Error('One or more items in your cart are no longer available; please remove and re-add them.');
+        }
+        const updated = await tx.productVariant.updateMany({
+          where: { id: ci.variantId, stock: { gte: ci.quantity } },
+          data: { stock: { decrement: ci.quantity } }
+        });
+        if (updated.count === 0) {
+          throw new Error('Insufficient stock or unavailable variant for an item in your cart.');
+        }
+      }
+
+      if (pricing.appliedCouponId) {
+        await tx.coupon.update({
+          where: { id: pricing.appliedCouponId },
+          data: { usedCount: { increment: 1 } }
+        });
+      }
+
+      const createdOrder = await tx.order.create({
         data: {
           userId, orderNumber,
           addressId: address.id,
@@ -137,15 +263,10 @@ router.post('/place', requireLogin, async (req, res) => {
           grandTotal: pricing.grandTotal,
           taxName: 'GST', taxRate: null,
           total: pricing.total, couponCode: (pricing.coupon ? pricing.coupon.code : null), orderNote: orderNote || null,
-          paymentMethod: 'online',
-          orderStatus: 'pending',
+          paymentMethod: 'cod',
+          orderStatus: 'placed',
           paymentStatus: 'pending',
-          paymentDescription: JSON.stringify({
-            razorpay_order_id: razorpayOrder.id,
-            cartItemIds: pricing.cartItemIds,
-            appliedCouponId: pricing.appliedCouponId
-          }),
-          items: {
+          items: { 
             create: pricing.orderItems.map(item => ({
               name: item.name,
               variant: item.variant,
@@ -166,106 +287,27 @@ router.post('/place', requireLogin, async (req, res) => {
               ...(item.productId ? { product: { connect: { id: item.productId } } } : {})
             }))
           }
-        }
+        },
+        include: { items: true, user: { select: { name: true, phone: true, email: true } } }
       });
 
-      // Atomically hold/redeem points for online order
       if (pricing.yogisPointsUsed > 0) {
-        await prisma.$transaction(async (tx) => {
-          await redeemPointsAtomic(userId, order.id, pricing.yogisPointsUsed, pricing.yogisPointsDiscount, tx);
-        });
+        await redeemPointsAtomic(userId, createdOrder.id, pricing.yogisPointsUsed, pricing.yogisPointsDiscount, tx);
       }
 
-      return res.json({
-        status: true,
-        message: 'Payment gateway ready',
-        razorpayOrder,
-        orderNumber,
-        key: process.env.RAZORPAY_KEY_ID
-      });
-    }
+      await tx.cart.deleteMany({ where: { userId } });
 
-    // ─── COD: Create order immediately ───
-    const orderNumber = await generateOrderNumber();
-
-    // Update coupon usage
-    if (pricing.appliedCouponId) {
-      await prisma.coupon.update({ where: { id: pricing.appliedCouponId }, data: { usedCount: { increment: 1 } } });
-    }
-
-    const order = await prisma.order.create({
-      data: {
-        userId, orderNumber,
-        addressId: address.id,
-        addressName: address.name, addressPhone: address.phone,
-        addressText: address.address, addressCity: address.city,
-        addressState: address.state, addressPincode: address.pincode,
-        addressType: address.addressType || 'Home',
-        subtotal: pricing.subtotal, shipping: pricing.shipping,
-        discount: pricing.discountAmount + (pricing.yogisPointsDiscount || 0),
-        discountType: pricing.discountType,
-        yogisPointsUsed: pricing.yogisPointsUsed || 0,
-        yogisPointsDiscount: pricing.yogisPointsDiscount || 0,
-        tax: pricing.totalTax,
-        shippingTotal: pricing.shippingTotal, shippingTaxable: pricing.shippingTaxable, shippingGST: pricing.shippingGST,
-        grandTotal: pricing.grandTotal,
-        taxName: 'GST', taxRate: null,
-        total: pricing.total, couponCode: (pricing.coupon ? pricing.coupon.code : null), orderNote: orderNote || null,
-        paymentMethod: 'cod',
-        orderStatus: 'placed',
-        paymentStatus: 'pending',
-        items: { 
-          create: pricing.orderItems.map(item => ({
-            name: item.name,
-            variant: item.variant,
-            brand: item.brand,
-            quantity: item.quantity,
-            price: item.price,
-            mrp: item.mrp,
-            productDiscount: item.productDiscount,
-            orderDiscount: item.orderDiscount,
-            taxableValue: item.taxableValue,
-            taxRate: item.gstRate,
-            gstAmount: item.gstAmount,
-            cgst: item.cgst,
-            sgst: item.sgst,
-            gst: item.gstAmount,
-            hsnCode: item.hsnCode,
-            total: item.total,
-            ...(item.productId ? { product: { connect: { id: item.productId } } } : {})
-          }))
-        }
-      },
-      include: { items: true, user: { select: { name: true, phone: true, email: true } } }
+      return createdOrder;
     });
 
-    // Atomically redeem Yogis Points for COD
-    if (pricing.yogisPointsUsed > 0) {
-      await prisma.$transaction(async (tx) => {
-        await redeemPointsAtomic(userId, order.id, pricing.yogisPointsUsed, pricing.yogisPointsDiscount, tx);
-      });
-    }
-
-    // Deduct stock for COD
-    for (const ci of pricing.cartItemIds) {
-      if (ci.variantId) {
-        await prisma.productVariant.update({
-          where: { id: ci.variantId },
-          data: { stock: { decrement: ci.quantity } }
-        });
-      } else {
-        await prisma.product.update({
-          where: { id: ci.productId },
-          data: { stock: { decrement: ci.quantity } }
-        });
+    // Send Order Confirmed SMS outside DB transaction
+    if (order.user && order.user.phone) {
+      try {
+        sendOrderConfirmSMS(order.user.phone, orderNumber);
+      } catch (smsErr) {
+        console.error('Failed to send COD order SMS:', smsErr);
       }
     }
-
-    // Clear cart
-    await prisma.cart.deleteMany({ where: { userId } });
-
-    // Send Order Confirmed SMS
-    sendOrderConfirmSMS(order.user.phone, orderNumber);
 
     res.json({ status: true, message: 'Order placed successfully', order, orderNumber: order.orderNumber });
   } catch (e) {
@@ -276,54 +318,47 @@ router.post('/place', requireLogin, async (req, res) => {
 
 // Helper function to complete order processing once paid successfully
 async function completePaidOrder(orderId, paymentId, details) {
-  // Update order payment status
-  const order = await prisma.order.update({
-    where: { id: orderId },
-    data: {
-      paymentStatus: 'completed',
-      orderStatus: 'placed',
-      paymentDescription: paymentId
-    },
-    include: { user: { select: { phone: true } } }
-  });
+  const order = await prisma.$transaction(async (tx) => {
+    const updatedOrder = await tx.order.update({
+      where: { id: orderId },
+      data: {
+        paymentStatus: 'completed',
+        orderStatus: 'placed',
+        paymentDescription: paymentId
+      },
+      include: { user: { select: { phone: true } } }
+    });
 
-  // Deduct stock
-  if (details && Array.isArray(details.cartItemIds)) {
-    for (const ci of details.cartItemIds) {
-      try {
-        if (ci.variantId) {
-          await prisma.productVariant.update({
+    // Deduct variant stock cleanly (never call prisma.product.update with stock)
+    if (details && Array.isArray(details.cartItemIds)) {
+      for (const ci of details.cartItemIds) {
+        if (!ci.variantId) continue;
+        const variant = await tx.productVariant.findUnique({ where: { id: ci.variantId } });
+        if (variant) {
+          await tx.productVariant.update({
             where: { id: ci.variantId },
             data: { stock: { decrement: ci.quantity } }
           });
-        } else if (ci.productId) {
-          await prisma.product.update({
-            where: { id: ci.productId },
-            data: { stock: { decrement: ci.quantity } }
-          });
         }
-      } catch (err) {
-        console.error('Failed to deduct stock for item:', ci, err);
       }
     }
-  }
 
-  // Update coupon usage
-  if (details && details.appliedCouponId) {
-    try {
-      await prisma.coupon.update({
-        where: { id: details.appliedCouponId },
-        data: { usedCount: { increment: 1 } }
-      });
-    } catch (err) {
-      console.error('Failed to increment coupon usage:', err);
+    if (details && details.appliedCouponId) {
+      const existingCoupon = await tx.coupon.findUnique({ where: { id: details.appliedCouponId } });
+      if (existingCoupon) {
+        await tx.coupon.update({
+          where: { id: details.appliedCouponId },
+          data: { usedCount: { increment: 1 } }
+        });
+      }
     }
-  }
 
-  // Clear customer cart
-  await prisma.cart.deleteMany({ where: { userId: order.userId } });
+    await tx.cart.deleteMany({ where: { userId: updatedOrder.userId } });
 
-  // Send Order Confirmed SMS
+    return updatedOrder;
+  });
+
+  // Send Order Confirmed SMS outside DB transaction
   if (order.user && order.user.phone) {
     try {
       sendOrderConfirmSMS(order.user.phone, order.orderNumber);

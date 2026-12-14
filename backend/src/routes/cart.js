@@ -17,7 +17,17 @@ router.get('/', async (req, res) => {
       },
       orderBy: [{ createdAt: 'asc' }, { id: 'asc' }]
     });
-    res.json({ status: true, items });
+
+    // Auto-clean orphaned cart rows whose variant/product was removed so ₹0 items cannot persist
+    const orphanIds = items
+      .filter(item => !item.product || !item.variantId || !item.variant)
+      .map(item => item.id);
+    if (orphanIds.length > 0) {
+      await prisma.cart.deleteMany({ where: { id: { in: orphanIds } } });
+    }
+    const validItems = items.filter(item => item.product && item.variantId && item.variant);
+
+    res.json({ status: true, items: validItems });
   } catch (e) {
     res.json({ status: false, message: e.message });
   }
@@ -30,7 +40,9 @@ router.get('/count', async (req, res) => {
     const where = req.session.userId
       ? { userId: req.session.userId }
       : { sessionId: guestSessionId };
-    const count = await prisma.cart.count({ where });
+    const count = await prisma.cart.count({
+      where: { ...where, variantId: { not: null } }
+    });
     res.json({ status: true, count });
   } catch (e) {
     res.json({ status: true, count: 0 });
@@ -56,17 +68,23 @@ router.post('/add', async (req, res) => {
       req.session.sessionId = guestSessionId;
     }
 
-    // Stock Validation
-    let availableStock = 0;
+    // Stock Validation (stock always lives on ProductVariant)
+    let variant = null;
     if (data.variantId) {
-      const variant = await prisma.productVariant.findUnique({ where: { id: data.variantId } });
-      if (!variant) return res.json({ status: false, message: 'Variant not found' });
-      availableStock = variant.stock;
+      variant = await prisma.productVariant.findUnique({ where: { id: data.variantId } });
     } else {
-      const product = await prisma.product.findUnique({ where: { id: data.productId } });
-      if (!product) return res.json({ status: false, message: 'Product not found' });
-      availableStock = product.stock;
+      const variants = await prisma.productVariant.findMany({
+        where: { productId: data.productId },
+        orderBy: { id: 'asc' }
+      });
+      variant = variants.find(v => v.stock > 0) || variants[0] || null;
+      if (variant) data.variantId = variant.id;
     }
+
+    if (!variant) {
+      return res.json({ status: false, message: 'Variant not found' });
+    }
+    const availableStock = variant.stock;
 
     // Check if already in cart
     const existing = await prisma.cart.findFirst({
@@ -112,14 +130,16 @@ router.put('/update', async (req, res) => {
       const cartItem = await prisma.cart.findUnique({ where: { id: parseInt(cartId) } });
       if (!cartItem) return res.json({ status: false, message: 'Cart item not found' });
       
-      let availableStock = 0;
-      if (cartItem.variantId) {
-        const variant = await prisma.productVariant.findUnique({ where: { id: cartItem.variantId } });
-        availableStock = variant ? variant.stock : 0;
-      } else {
-        const product = await prisma.product.findUnique({ where: { id: cartItem.productId } });
-        availableStock = product ? product.stock : 0;
+      if (!cartItem.variantId) {
+        await prisma.cart.delete({ where: { id: cartItem.id } });
+        return res.json({ status: false, message: 'Selected product variant is no longer available. Please re-add it.' });
       }
+      const variant = await prisma.productVariant.findUnique({ where: { id: cartItem.variantId } });
+      if (!variant) {
+        await prisma.cart.delete({ where: { id: cartItem.id } });
+        return res.json({ status: false, message: 'Selected product variant is no longer available. Please re-add it.' });
+      }
+      const availableStock = variant.stock;
 
       if (parseInt(quantity) > availableStock) {
         return res.json({ status: false, message: `Only ${availableStock} units available in stock.` });

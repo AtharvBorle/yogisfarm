@@ -717,11 +717,89 @@ router.put('/products/:id', requireAdmin, upload.single('image'), async (req, re
     if (req.file) data.image = (req.file.key ? '/' + req.file.key : '/uploads/' + req.file.filename);
     else if (bodyImage) data.image = bodyImage;
 
-    if (variants) data.variants = { deleteMany: {}, create: JSON.parse(variants) };
+    const parsedVariants = variants ? JSON.parse(variants) : null;
     if (benefits) data.benefits = { deleteMany: {}, create: JSON.parse(benefits) };
     if (features) data.features = { deleteMany: {}, create: JSON.parse(features) };
 
-    const product = await prisma.product.update({ where: { id }, data, include: { category: true, brand: true, tax: true, hsn: true } });
+    const product = await prisma.$transaction(async (tx) => {
+      if (Array.isArray(parsedVariants)) {
+        const existingVariants = await tx.productVariant.findMany({
+          where: { productId: id },
+          orderBy: { id: 'asc' }
+        });
+        const usedExistingIds = new Set();
+        const unmatchedIncoming = [];
+
+        for (const v of parsedVariants) {
+          const vName = String(v.name || '').trim();
+          const vPrice = parseFloat(v.price || 0);
+          const vSalePrice = (v.salePrice !== undefined && v.salePrice !== null && v.salePrice !== '')
+            ? parseFloat(v.salePrice)
+            : null;
+          const vStock = parseInt(v.stock || 0, 10);
+          const vId = v.id ? parseInt(v.id, 10) : null;
+
+          let match = null;
+          if (vId && !isNaN(vId)) {
+            match = existingVariants.find(ev => ev.id === vId && !usedExistingIds.has(ev.id)) || null;
+          }
+          if (!match && vName) {
+            match = existingVariants.find(
+              ev => !usedExistingIds.has(ev.id) && ev.name.trim().toLowerCase() === vName.toLowerCase()
+            ) || null;
+          }
+
+          if (match) {
+            usedExistingIds.add(match.id);
+            await tx.productVariant.update({
+              where: { id: match.id },
+              data: { name: vName, price: vPrice, salePrice: vSalePrice, stock: vStock }
+            });
+          } else {
+            unmatchedIncoming.push({ name: vName, price: vPrice, salePrice: vSalePrice, stock: vStock });
+          }
+        }
+
+        const remainingExisting = existingVariants.filter(ev => !usedExistingIds.has(ev.id));
+        // If there is a single renamed variant (1 remaining -> 1 unmatched), update it in-place to preserve carts
+        if (remainingExisting.length === 1 && unmatchedIncoming.length === 1) {
+          const singleOld = remainingExisting[0];
+          const singleNew = unmatchedIncoming.shift();
+          usedExistingIds.add(singleOld.id);
+          await tx.productVariant.update({
+            where: { id: singleOld.id },
+            data: singleNew
+          });
+        }
+
+        for (const newVar of unmatchedIncoming) {
+          await tx.productVariant.create({
+            data: { productId: id, ...newVar }
+          });
+        }
+
+        const toDeleteIds = existingVariants
+          .filter(ev => !usedExistingIds.has(ev.id))
+          .map(ev => ev.id);
+
+        if (toDeleteIds.length > 0) {
+          // Remove orphaned Cart items pointing to deleted variants instead of setting variantId = NULL (₹0 bug)
+          await tx.cart.deleteMany({
+            where: { productId: id, variantId: { in: toDeleteIds } }
+          });
+          await tx.productVariant.deleteMany({
+            where: { id: { in: toDeleteIds } }
+          });
+        }
+      }
+
+      return tx.product.update({
+        where: { id },
+        data,
+        include: { category: true, brand: true, tax: true, hsn: true }
+      });
+    });
+
     await logAdminAction(req.session.adminId, 'Updated Product', `Name: ${name}`);
     cache.delStartWith('products:');
     res.json({ status: true, message: 'Product updated', product });
@@ -944,48 +1022,71 @@ router.put('/orders/:id/status', requireAdmin, async (req, res) => {
       updateData.paymentStatus = 'paid';
     }
 
-    const order = await prisma.order.update({
-      where: { id: parseInt(req.params.id) },
-      data: updateData,
-      include: { user: { select: { name: true, phone: true } }, items: true }
-    });
-
     const { awardOrderCompletionPoints, reverseOrderPoints } = require('../utils/yogisPoints');
     let pointsAwardedInfo = null;
 
-    if (orderStatus === 'delivered') {
-      try {
-        pointsAwardedInfo = await awardOrderCompletionPoints(order.id);
-        if (pointsAwardedInfo?.awarded) {
-          console.log(`[ADMIN] Awarded ${pointsAwardedInfo.points} Yogis Points on delivery of Order #${order.orderNumber}`);
+    const order = await prisma.$transaction(async (tx) => {
+      const updatedOrder = await tx.order.update({
+        where: { id: parseInt(req.params.id) },
+        data: updateData,
+        include: { user: { select: { name: true, phone: true } }, items: true }
+      });
+
+      if (orderStatus === 'delivered') {
+        try {
+          pointsAwardedInfo = await awardOrderCompletionPoints(updatedOrder.id, tx);
+          if (pointsAwardedInfo?.awarded) {
+            console.log(`[ADMIN] Awarded ${pointsAwardedInfo.points} Yogis Points on delivery of Order #${updatedOrder.orderNumber}`);
+          }
+        } catch (ptsErr) {
+          console.error('Error awarding Yogis Points for delivered order:', ptsErr);
         }
-      } catch (ptsErr) {
-        console.error('Error awarding Yogis Points for delivered order:', ptsErr);
-      }
-    } else if (orderStatus === 'cancelled') {
-      try {
-        await reverseOrderPoints(order.id);
-      } catch (ptsErr) {
-        console.error('Error reversing Yogis Points for cancelled order:', ptsErr);
+      } else if (orderStatus === 'cancelled') {
+        try {
+          await reverseOrderPoints(updatedOrder.id, tx);
+        } catch (ptsErr) {
+          console.error('Error reversing Yogis Points for cancelled order:', ptsErr);
+        }
+
+        for (const item of updatedOrder.items) {
+          if (!item.productId) continue;
+
+          let variant = null;
+          if (item.variant) {
+            variant = await tx.productVariant.findFirst({
+              where: { name: item.variant, productId: item.productId }
+            });
+          } else {
+            // Only fall back to a sole variant when the order item was actually priced (> 0)
+            const productVariants = await tx.productVariant.findMany({
+              where: { productId: item.productId }
+            });
+            if (productVariants.length === 1 && parseFloat(item.price) > 0) {
+              variant = productVariants[0];
+            }
+          }
+
+          if (variant) {
+            await tx.productVariant.update({
+              where: { id: variant.id },
+              data: { stock: { increment: item.quantity } }
+            });
+          }
+        }
       }
 
-      for (const item of order.items) {
-         if (item.variant) {
-             const variant = await prisma.productVariant.findFirst({ where: { name: item.variant, productId: item.productId } });
-             if (variant) {
-                 await prisma.productVariant.update({
-                     where: { id: variant.id },
-                     data: { stock: { increment: item.quantity } }
-                 });
-             }
-         } else {
-             await prisma.product.update({
-                 where: { id: item.productId },
-                 data: { stock: { increment: item.quantity } }
-             });
-         }
+      // COD handling
+      if (orderStatus === 'delivered' && updatedOrder.paymentMethod === 'cod' && fullOrder.paymentStatus === 'pending') {
+        if (updatedOrder.deliveryBoyId) {
+          await tx.deliveryBoy.update({
+            where: { id: updatedOrder.deliveryBoyId },
+            data: { outstandingAmount: { increment: Math.round(Number(updatedOrder.total)) } }
+          });
+        }
       }
-    }
+
+      return updatedOrder;
+    });
 
     // Send status-specific SMS via Way2Smart
     const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:5173';
@@ -1007,16 +1108,6 @@ router.put('/orders/:id/status', requireAdmin, async (req, res) => {
       sendDeliveredSMS(order.user.phone, order.orderNumber, invoiceLink);
     } else if (orderStatus === 'cancelled') {
       sendCancelledSMS(order.user.phone, order.orderNumber);
-    }
-
-    // COD handling
-    if (orderStatus === 'delivered' && order.paymentMethod === 'cod' && order.paymentStatus === 'pending') {
-      if (order.deliveryBoyId) {
-        await prisma.deliveryBoy.update({
-          where: { id: order.deliveryBoyId },
-          data: { outstandingAmount: { increment: Math.round(Number(order.total)) } }
-        });
-      }
     }
 
     await logAdminAction(req.session.adminId, 'Updated Order Status', `Order: ${order.orderNumber}, Status: ${orderStatus}`);
