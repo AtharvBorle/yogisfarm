@@ -34,7 +34,7 @@ const Payment = () => {
     const [appliedCoupon, setAppliedCoupon] = useState(() => sessionStorage.getItem('applied_coupon') || '');
     const [discount, setDiscount] = useState(0);
     const [notes, setNotes] = useState('');
-    const [paymentMethod, setPaymentMethod] = useState('cod');
+    const [paymentMethod, setPaymentMethod] = useState('online');
     const [loading, setLoading] = useState(false);
     const [suggestions, setSuggestions] = useState([]);
     const [useYogisPoints, setUseYogisPoints] = useState(false);
