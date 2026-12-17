@@ -7,7 +7,8 @@ import api, { getAssetUrl } from '../api';
 
 // New Assets
 import loginIcon from '../assets/figma/image_find/Login_SVG.svg';
-import headerLogo from '../assets/figma/image_find/header_logo.svg';
+// import headerLogo from '../assets/figma/image_find/header_logo.svg';
+const headerLogo = '/yogis_farms_christmas_logo.svg';
 
 const Header = () => {
     const { user, logout } = useAuth();
