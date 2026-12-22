@@ -1,16 +1,248 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset
-      xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-      xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9
-            http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">
-<!-- created with Free Online Sitemap Generator www.xml-sitemaps.com -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+
+  <url>
+    <loc>https://yogisfarms.com/</loc>
+  </url>
+
+  <url>
+    <loc>https://yogisfarms.com/about-us</loc>
+  </url>
+
+  <url>
+    <loc>https://yogisfarms.com/contact-us</loc>
+  </url>
+
+  <url>
+    <loc>https://yogisfarms.com/product/lakdi-ghana-sunflower-oil</loc>
+  </url>
+
+  <url>
+    <loc>https://yogisfarms.com/product/stone-ground-wheat-chakki-atta</loc>
+  </url>
+
+  <url>
+    <loc>https://yogisfarms.com/product/lakdi-ghana-groundnut-oil</loc>
+  </url>
 
 
-<url>
-  <loc>https://yogisfarms.com/</loc>
-  <lastmod>2026-06-08T08:55:40+00:00</lastmod>
-</url>
+  <url>
+    <loc>https://yogisfarms.com/shipping</loc>
+  </url>
+
+  <url>
+    <loc>https://yogisfarms.com/return-policy</loc>
+  </url>
+
+  <url>
+    <loc>https://yogisfarms.com/terms</loc>
+  </url>
+
+  <url>
+    <loc>https://yogisfarms.com/blogs</loc>
+  </url>
+
+  <url>
+    <loc>https://yogisfarms.com/blogs/one-atta-three-doughs-what-happens-when-you-change-the-water</loc>
+  </url>
+
+  <url>
+    <loc>https://yogisfarms.com/blogs/high-protein-atta-how-to-compare-protein-labels</loc>
+  </url>
+
+  <url>
+    <loc>https://yogisfarms.com/blogs/how-to-choose-the-right-atta</loc>
+  </url>
+
+  <url>
+    <loc>https://yogisfarms.com/blogs/what-makes-good-quality-whole-wheat-atta-a-complete-guide</loc>
+  </url>
+
+  <url>
+    <loc>https://yogisfarms.com/blogs/stone-ground-atta-vs-regular-atta-whats-the-difference</loc>
+  </url>
+
+  <url>
+    <loc>https://yogisfarms.com/blogs/whole-wheat-atta-vs-multigrain-atta-which-one-should-you-choose</loc>
+  </url>
+
+  <url>
+    <loc>https://yogisfarms.com/blogs/how-to-choose-the-right-wheat-atta-for-everyday-cooking-a-practical-buyers-guide</loc>
+  </url>
+
+  <url>
+    <loc>https://yogisfarms.com/blogs/freshly-milled-atta-vs-packaged-atta-whats-the-difference</loc>
+  </url>
+
+  <url>
+    <loc>https://yogisfarms.com/blogs/how-to-make-soft-roti-with-whole-wheat-atta-tips-for-perfect-roti</loc>
+  </url>
+
+  <url>
+    <loc>https://yogisfarms.com/blogs/what-is-chakki-atta-the-story-behind-traditional-wheat-flour</loc>
+  </url>
+
+  <url>
+    <loc>https://yogisfarms.com/blogs/why-does-atta-smell-different</loc>
+  </url>
+
+  <url>
+    <loc>https://yogisfarms.com/blogs/chapati-phulka-or-bhakri-understanding-indias-favourite-flatbreads</loc>
+  </url>
+
+  <url>
+    <loc>https://yogisfarms.com/blogs/one-atta-three-doughs-what-happens-when-you-change-the-water</loc>
+  </url>
+
+  <url>
+    <loc>https://yogisfarms.com/blogs/bran-germ-and-endosperm-understanding-the-three-parts-of-a-wheat-grain</loc>
+  </url>
+
+  <url>
+    <loc>https://yogisfarms.com/blogs/how-long-does-atta-last-storage-and-shelf-life-tips</loc>
+  </url>
+
+  <url>
+    <loc>https://yogisfarms.com/blogs/why-does-atta-differ-by-brand-quality-milling-and-nutrition</loc>
+  </url>
+
+  <url>
+    <loc>https://yogisfarms.com/blogs/why-does-atta-differ-by-brand-quality-milling-and-nutrition</loc>
+  </url>
+
+  <url>
+    <loc>https://yogisfarms.com/blogs/why-does-roti-taste-different-in-every-home</loc>
+  </url>
+
+  <url>
+    <loc>https://yogisfarms.com/blogs/how-to-add-more-protein-to-your-everyday-roti-meal</loc>
+  </url>
+
+  <url>
+    <loc>https://yogisfarms.com/blogs/does-wheat-variety-affect-roti-taste-choose-the-right-atta</loc>
+  </url>
+
+  <url>
+    <loc>https://yogisfarms.com/blogs/how-to-store-atta-in-indian-weather-heat-humidity-and-freshness</loc>
+  </url>
+
+  <url>
+    <loc>https://yogisfarms.com/blogs/is-buying-atta-in-bulk-worth-it-cost-savings-and-tips</loc>
+  </url>
+
+  <url>
+    <loc>https://yogisfarms.com/blogs/why-do-lunchbox-rotis-become-dry-and-chewy-the-science-of-keeping-them-soft</loc>
+  </url>
+
+  <url>
+    <loc>https://yogisfarms.com/blogs/can-you-judge-atta-quality-from-one-roti-a-home-test</loc>
+  </url>
+
+  <url>
+    <loc>https://yogisfarms.com/blogs/can-yesterdays-roti-become-todays-breakfast-five-practical-ideas</loc>
+  </url>
+
+  <url>
+    <loc>https://yogisfarms.com/blogs/can-you-refrigerate-atta-dough-storage-and-protein-guide</loc>
+  </url>
+
+  <url>
+    <loc>https://yogisfarms.com/blogs/what-does-100percent-whole-wheat-atta-mean-a-complete-guide</loc>
+  </url>
+
+  <url>
+    <loc>https://yogisfarms.com/blogs/how-to-compare-two-atta-brands-before-buying</loc>
+  </url>
+
+  <url>
+    <loc>https://yogisfarms.com/blogs/changing-atta-brands-7-things-you-may-notice</loc>
+  </url>
+
+  <url>
+    <loc>https://yogisfarms.com/blogs/best-atta-for-soft-roti-7-things-to-check-before-buying</loc>
+  </url>
+
+  <url>
+    <loc>https://yogisfarms.com/blogs/sharbati-vs-lokwan-wheat-nutrition-protein-and-atta-guide</loc>
+  </url>
+
+  <url>
+    <loc>https://yogisfarms.com/blogs/buy-atta-online-in-pune-compare-atta-brands-and-protein</loc>
+  </url>
+
+  <url>
+    <loc>https://yogisfarms.com/blogs/cheap-atta-vs-premium-atta-price-quality-and-protein</loc>
+  </url>
+
+  <url>
+    <loc>https://yogisfarms.com/blogs/best-atta-brand-7-checks-before-buying-again</loc>
+  </url>
+
+  <url>
+    <loc>https://yogisfarms.com/blogs/stone-ground-atta-vs-regular-flour</loc>
+  </url>
+
+  <url>
+    <loc>https://yogisfarms.com/blogs/protein-per-roti-vs-per-100-g-atta-how-to-compare</loc>
+  </url>
+
+  <url>
+    <loc>https://yogisfarms.com/blogs/https://yogisfarms.com/blogs/is-freshly-milled-atta-always-better-than-atta-with-a-longer-shelf-life</loc>
+  </url>
+
+  <url>
+    <loc>https://yogisfarms.com/blogs/what-makes-you-trust-an-online-food-brand-enough-to-order-again</loc>
+  </url>
+
+  <url>
+    <loc>https://yogisfarms.com/blogs/what-should-a-premium-atta-brand-tell-you-before-you-buy</loc>
+  </url>
+
+  <url>
+    <loc>https://yogisfarms.com/blogs/whole-wheat-atta-vs-maida-what-actually-changes-in-your-food</loc>
+  </url>
+
+  <url>
+    <loc>https://yogisfarms.com/blogs/what-is-gluten-in-wheat-atta-why-does-it-make-dough-stretchy</loc>
+  </url>
+
+  <url>
+    <loc>https://yogisfarms.com/blogs/what-can-you-make-with-atta-besides-roti-10-everyday-ideas</loc>
+  </url>
+
+  <url>
+    <loc>https://yogisfarms.com/blogs/calories-in-one-roti-how-size-and-atta-quantity-change-the-count</loc>
+  </url>
+
+  <url>
+    <loc>https://yogisfarms.com/blogs/whole-wheat-atta-vs-maida-what-actually-changes-in-your-food</loc>
+  </url>
+
+  <url>
+    <loc>https://yogisfarms.com/blogs/whole-wheat-atta-vs-maida-what-actually-changes-in-your-food</loc>
+  </url>
+
+  <url>
+    <loc>https://yogisfarms.com/blogs/sunflower-oil-a-simple-guide-for-everyday-cooking</loc>
+  </url>
+
+  <url>
+    <loc>https://yogisfarms.com/blogs/sunflower-oil-a-simple-guide-for-everyday-cooking</loc>
+  </url>
+
+  <url>
+    <loc>https://yogisfarms.com/blogs/benefits-of-sunflower-oil</loc>
+  </url>
+
+  <url>
+    <loc>https://yogisfarms.com/blogs/is-sunflower-oil-good-for-everyday-cooking-what-you-should-know</loc>
+  </url>
+
+  <url>
+    <loc>https://yogisfarms.com/blogs/sunflower-oil-vs-groundnut-oil-whats-the-difference</loc>
+  </url>
+
+
 
 
 </urlset>
