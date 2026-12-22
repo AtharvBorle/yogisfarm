@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import api from '../api';
+import toast from 'react-hot-toast';
 import FeatureBanners from '../components/FeatureBanners';
 
 const OrderSuccess = () => {
@@ -167,6 +168,79 @@ const OrderSuccess = () => {
                         </div>
                     </div>
                 </div>
+
+                {/* Partner / Cross-Platform Reward Coupons (NeoPace) */}
+                {Array.isArray(order.issuedCoupons) && order.issuedCoupons.length > 0 && (
+                    <div style={{ border: '2px dashed #046938', borderRadius: '10px', padding: '20px', background: '#f0f9f4', marginBottom: '30px' }}>
+                        <h4 style={{ margin: '0 0 6px 0', color: '#046938', fontWeight: '700', textAlign: 'center' }}>
+                            🎉 Bonus Offer Coupons Unlocked!
+                        </h4>
+                        <p style={{ margin: '0 0 16px 0', color: '#4A4A4A', fontSize: '14px', textAlign: 'center' }}>
+                            Use these exclusive reward codes on partner platforms before they expire.
+                        </p>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                            {order.issuedCoupons.map((coupon, idx) => {
+                                const discountLabel = coupon.discount_type === 'PERCENT'
+                                    ? `${coupon.discount_value}% OFF`
+                                    : `₹${coupon.discount_value} OFF`;
+                                const expiry = coupon.expires_at
+                                    ? new Date(coupon.expires_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+                                    : null;
+                                return (
+                                    <div
+                                        key={coupon.code || idx}
+                                        style={{
+                                            display: 'flex',
+                                            flexWrap: 'wrap',
+                                            alignItems: 'center',
+                                            justifyContent: 'space-between',
+                                            gap: '12px',
+                                            background: '#fff',
+                                            border: '1px solid #C6E2D1',
+                                            borderRadius: '8px',
+                                            padding: '12px 16px'
+                                        }}
+                                    >
+                                        <div>
+                                            <div style={{ fontWeight: '700', color: '#046938', fontSize: '15px' }}>
+                                                {discountLabel}{coupon.target_platform_slug ? ` on ${coupon.target_platform_slug}` : ''}
+                                            </div>
+                                            {expiry && (
+                                                <div style={{ fontSize: '12px', color: '#666' }}>Valid until {expiry}</div>
+                                            )}
+                                        </div>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                            <code style={{ background: '#F2FFD6', color: '#0A6738', fontWeight: '700', padding: '6px 12px', borderRadius: '6px', letterSpacing: '0.5px', fontSize: '14px' }}>
+                                                {coupon.code}
+                                            </code>
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    if (navigator.clipboard) {
+                                                        navigator.clipboard.writeText(coupon.code);
+                                                        toast.success(`Copied ${coupon.code}`);
+                                                    }
+                                                }}
+                                                style={{
+                                                    background: '#046938',
+                                                    color: '#fff',
+                                                    border: 'none',
+                                                    borderRadius: '6px',
+                                                    padding: '6px 12px',
+                                                    fontSize: '12px',
+                                                    fontWeight: '600',
+                                                    cursor: 'pointer'
+                                                }}
+                                            >
+                                                Copy
+                                            </button>
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </div>
+                )}
             </div>
             <FeatureBanners />
         </main>

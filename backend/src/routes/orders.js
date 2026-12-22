@@ -6,6 +6,14 @@ const crypto = require('crypto');
 const { sendOrderConfirmSMS } = require('../utils/sms');
 const { calculateOrderTotals } = require('../utils/pricing');
 const { isPuneAddress } = require('../utils/deliveryLocation');
+const {
+  emitOrderCompleted,
+  getIssuedCouponsForOrder,
+  isNeopaceCouponCode,
+  reserveNeopaceCoupon,
+  commitNeopaceCoupon,
+  releaseNeopaceCoupon
+} = require('../utils/neopaceCouponClient');
 
 // Generate order number matching reference format: YF260430A0001AZ
 const generateOrderNumber = async () => {
@@ -81,7 +89,7 @@ router.post('/place', requireLogin, async (req, res) => {
     // Validate every cart item has an active product, valid variant, >0 price, and enough stock before pricing/checkout
     const cartItemsCheck = await prisma.cart.findMany({
       where: { userId },
-      include: { product: true, variant: true }
+      include: { product: { include: { category: true } }, variant: true }
     });
     if (cartItemsCheck.length === 0) {
       return res.json({ status: false, message: 'Cart is empty' });
@@ -108,8 +116,16 @@ router.post('/place', requireLogin, async (req, res) => {
       }
     }
 
+    const isNeopaceCoupon = isNeopaceCouponCode(couponCode);
+    const normalizedNeopaceCode = isNeopaceCoupon ? String(couponCode).trim().toUpperCase() : null;
+
     // === USE CENTRALIZED PRICING ENGINE ===
-    const pricing = await calculateOrderTotals(userId, 'userId', couponCode || null, Boolean(useYogisPoints));
+    const pricing = await calculateOrderTotals(
+      userId,
+      'userId',
+      isNeopaceCoupon ? 'NONE' : (couponCode || null),
+      Boolean(useYogisPoints)
+    );
     if (!pricing || pricing.offerPriceSum <= 0 || !pricing.orderItems || pricing.orderItems.length === 0) {
       return res.json({
         status: false,
@@ -139,24 +155,159 @@ router.post('/place', requireLogin, async (req, res) => {
 
     const { redeemPointsAtomic } = require('../utils/yogisPoints');
 
+    // Reserve XP-* coupon BEFORE charging payment gateway or creating order
+    const orderNumber = await generateOrderNumber();
+    let neopaceReservationId = null;
+    let neopaceDiscountRupees = 0;
+    if (isNeopaceCoupon) {
+      const userRecord = await prisma.user.findUnique({ where: { id: userId }, select: { phone: true } });
+      const reserveRes = await reserveNeopaceCoupon({
+        code: normalizedNeopaceCode,
+        canonicalUserId: userRecord?.phone || address.phone,
+        hasNativeDiscount: false,
+        cartItems: cartItemsCheck,
+        externalOrderId: orderNumber,
+        idempotencyKey: `yogisfarms_res_${orderNumber}`
+      });
+      if (!reserveRes.ok) {
+        return res.json({
+          status: false,
+          message: reserveRes.errorMessage || 'Coupon could not be reserved. Please try again.'
+        });
+      }
+      neopaceReservationId = reserveRes.data?.reservation?.id || null;
+      const discountMinor = Number(reserveRes.data?.discountAmountMinor || 0);
+      neopaceDiscountRupees = Math.round((discountMinor / 100) * 100) / 100;
+    }
+
+    const finalPayableTotal = Math.max(0, Math.round((pricing.total - neopaceDiscountRupees) * 100) / 100);
+    const effectiveDiscount = pricing.discountAmount + (pricing.yogisPointsDiscount || 0) + neopaceDiscountRupees;
+    const effectiveDiscountType = isNeopaceCoupon
+      ? (pricing.yogisPointsDiscount > 0 ? 'COUPON_AND_POINTS' : 'NEOPACE_COUPON')
+      : pricing.discountType;
+    const effectiveCouponCode = isNeopaceCoupon ? normalizedNeopaceCode : (pricing.coupon ? pricing.coupon.code : null);
+
     // ─── ONLINE PAYMENT: Create pending order in DB immediately and return Razorpay details ───
     if (paymentMethod.toLowerCase() === 'online') {
-      const orderNumber = await generateOrderNumber();
-
       const razorpay = new Razorpay({
         key_id: process.env.RAZORPAY_KEY_ID,
         key_secret: process.env.RAZORPAY_KEY_SECRET,
       });
 
-      const razorpayOrder = await razorpay.orders.create({
-        amount: Math.round(pricing.total * 100),
-        currency: 'INR',
-        receipt: orderNumber,
-      });
+      let razorpayOrder;
+      try {
+        razorpayOrder = await razorpay.orders.create({
+          amount: Math.round(finalPayableTotal * 100),
+          currency: 'INR',
+          receipt: orderNumber,
+        });
+      } catch (rzpErr) {
+        if (neopaceReservationId) {
+          await releaseNeopaceCoupon({ reservationId: neopaceReservationId });
+        }
+        throw rzpErr;
+      }
 
       // Atomically create the pending online order and hold/redeem Yogis Points
-      await prisma.$transaction(async (tx) => {
-        const order = await tx.order.create({
+      try {
+        await prisma.$transaction(async (tx) => {
+          const order = await tx.order.create({
+            data: {
+              userId, orderNumber,
+              addressId: address.id,
+              addressName: address.name, addressPhone: address.phone,
+              addressText: address.address, addressCity: address.city,
+              addressState: address.state, addressPincode: address.pincode,
+              addressType: address.addressType || 'Home',
+              subtotal: pricing.subtotal, shipping: pricing.shipping,
+              discount: effectiveDiscount,
+              discountType: effectiveDiscountType,
+              yogisPointsUsed: pricing.yogisPointsUsed || 0,
+              yogisPointsDiscount: pricing.yogisPointsDiscount || 0,
+              tax: pricing.totalTax,
+              shippingTotal: pricing.shippingTotal, shippingTaxable: pricing.shippingTaxable, shippingGST: pricing.shippingGST,
+              grandTotal: finalPayableTotal,
+              taxName: 'GST', taxRate: null,
+              total: finalPayableTotal, couponCode: effectiveCouponCode, orderNote: orderNote || null,
+              paymentMethod: 'online',
+              orderStatus: 'pending',
+              paymentStatus: 'pending',
+              paymentDescription: JSON.stringify({
+                razorpay_order_id: razorpayOrder.id,
+                cartItemIds: pricing.cartItemIds,
+                appliedCouponId: pricing.appliedCouponId,
+                ...(neopaceReservationId ? { neopace_reservation_id: neopaceReservationId, neopace_coupon_code: normalizedNeopaceCode } : {})
+              }),
+              items: {
+                create: pricing.orderItems.map(item => ({
+                  name: item.name,
+                  variant: item.variant,
+                  brand: item.brand,
+                  quantity: item.quantity,
+                  price: item.price,
+                  mrp: item.mrp,
+                  productDiscount: item.productDiscount,
+                  orderDiscount: item.orderDiscount,
+                  taxableValue: item.taxableValue,
+                  taxRate: item.gstRate,
+                  gstAmount: item.gstAmount,
+                  cgst: item.cgst,
+                  sgst: item.sgst,
+                  gst: item.gstAmount,
+                  hsnCode: item.hsnCode,
+                  total: item.total,
+                  ...(item.productId ? { product: { connect: { id: item.productId } } } : {})
+                }))
+              }
+            }
+          });
+
+          if (pricing.yogisPointsUsed > 0) {
+            await redeemPointsAtomic(userId, order.id, pricing.yogisPointsUsed, pricing.yogisPointsDiscount, tx);
+          }
+        });
+      } catch (txErr) {
+        if (neopaceReservationId) {
+          await releaseNeopaceCoupon({ reservationId: neopaceReservationId });
+        }
+        throw txErr;
+      }
+
+      return res.json({
+        status: true,
+        message: 'Payment gateway ready',
+        razorpayOrder,
+        orderNumber,
+        key: process.env.RAZORPAY_KEY_ID
+      });
+    }
+
+    // ─── COD: Create order, deduct variant stock, redeem points, and clear cart atomically ───
+    let order;
+    try {
+      order = await prisma.$transaction(async (tx) => {
+        // Deduct variant stock atomically first (prevents overselling & missing-variant orders)
+        for (const ci of pricing.cartItemIds) {
+          if (!ci.variantId) {
+            throw new Error('One or more items in your cart are no longer available; please remove and re-add them.');
+          }
+          const updated = await tx.productVariant.updateMany({
+            where: { id: ci.variantId, stock: { gte: ci.quantity } },
+            data: { stock: { decrement: ci.quantity } }
+          });
+          if (updated.count === 0) {
+            throw new Error('Insufficient stock or unavailable variant for an item in your cart.');
+          }
+        }
+
+        if (pricing.appliedCouponId) {
+          await tx.coupon.update({
+            where: { id: pricing.appliedCouponId },
+            data: { usedCount: { increment: 1 } }
+          });
+        }
+
+        const createdOrder = await tx.order.create({
           data: {
             userId, orderNumber,
             addressId: address.id,
@@ -165,24 +316,19 @@ router.post('/place', requireLogin, async (req, res) => {
             addressState: address.state, addressPincode: address.pincode,
             addressType: address.addressType || 'Home',
             subtotal: pricing.subtotal, shipping: pricing.shipping,
-            discount: pricing.discountAmount + (pricing.yogisPointsDiscount || 0),
-            discountType: pricing.discountType,
+            discount: effectiveDiscount,
+            discountType: effectiveDiscountType,
             yogisPointsUsed: pricing.yogisPointsUsed || 0,
             yogisPointsDiscount: pricing.yogisPointsDiscount || 0,
             tax: pricing.totalTax,
             shippingTotal: pricing.shippingTotal, shippingTaxable: pricing.shippingTaxable, shippingGST: pricing.shippingGST,
-            grandTotal: pricing.grandTotal,
+            grandTotal: finalPayableTotal,
             taxName: 'GST', taxRate: null,
-            total: pricing.total, couponCode: (pricing.coupon ? pricing.coupon.code : null), orderNote: orderNote || null,
-            paymentMethod: 'online',
-            orderStatus: 'pending',
+            total: finalPayableTotal, couponCode: effectiveCouponCode, orderNote: orderNote || null,
+            paymentMethod: 'cod',
+            orderStatus: 'placed',
             paymentStatus: 'pending',
-            paymentDescription: JSON.stringify({
-              razorpay_order_id: razorpayOrder.id,
-              cartItemIds: pricing.cartItemIds,
-              appliedCouponId: pricing.appliedCouponId
-            }),
-            items: {
+            items: { 
               create: pricing.orderItems.map(item => ({
                 name: item.name,
                 variant: item.variant,
@@ -203,102 +349,28 @@ router.post('/place', requireLogin, async (req, res) => {
                 ...(item.productId ? { product: { connect: { id: item.productId } } } : {})
               }))
             }
-          }
+          },
+          include: { items: true, user: { select: { name: true, phone: true, email: true } } }
         });
 
         if (pricing.yogisPointsUsed > 0) {
-          await redeemPointsAtomic(userId, order.id, pricing.yogisPointsUsed, pricing.yogisPointsDiscount, tx);
+          await redeemPointsAtomic(userId, createdOrder.id, pricing.yogisPointsUsed, pricing.yogisPointsDiscount, tx);
         }
-      });
 
-      return res.json({
-        status: true,
-        message: 'Payment gateway ready',
-        razorpayOrder,
-        orderNumber,
-        key: process.env.RAZORPAY_KEY_ID
+        await tx.cart.deleteMany({ where: { userId } });
+
+        return createdOrder;
       });
+    } catch (codTxErr) {
+      if (neopaceReservationId) {
+        await releaseNeopaceCoupon({ reservationId: neopaceReservationId });
+      }
+      throw codTxErr;
     }
 
-    // ─── COD: Create order, deduct variant stock, redeem points, and clear cart atomically ───
-    const orderNumber = await generateOrderNumber();
-
-    const order = await prisma.$transaction(async (tx) => {
-      // Deduct variant stock atomically first (prevents overselling & missing-variant orders)
-      for (const ci of pricing.cartItemIds) {
-        if (!ci.variantId) {
-          throw new Error('One or more items in your cart are no longer available; please remove and re-add them.');
-        }
-        const updated = await tx.productVariant.updateMany({
-          where: { id: ci.variantId, stock: { gte: ci.quantity } },
-          data: { stock: { decrement: ci.quantity } }
-        });
-        if (updated.count === 0) {
-          throw new Error('Insufficient stock or unavailable variant for an item in your cart.');
-        }
-      }
-
-      if (pricing.appliedCouponId) {
-        await tx.coupon.update({
-          where: { id: pricing.appliedCouponId },
-          data: { usedCount: { increment: 1 } }
-        });
-      }
-
-      const createdOrder = await tx.order.create({
-        data: {
-          userId, orderNumber,
-          addressId: address.id,
-          addressName: address.name, addressPhone: address.phone,
-          addressText: address.address, addressCity: address.city,
-          addressState: address.state, addressPincode: address.pincode,
-          addressType: address.addressType || 'Home',
-          subtotal: pricing.subtotal, shipping: pricing.shipping,
-          discount: pricing.discountAmount + (pricing.yogisPointsDiscount || 0),
-          discountType: pricing.discountType,
-          yogisPointsUsed: pricing.yogisPointsUsed || 0,
-          yogisPointsDiscount: pricing.yogisPointsDiscount || 0,
-          tax: pricing.totalTax,
-          shippingTotal: pricing.shippingTotal, shippingTaxable: pricing.shippingTaxable, shippingGST: pricing.shippingGST,
-          grandTotal: pricing.grandTotal,
-          taxName: 'GST', taxRate: null,
-          total: pricing.total, couponCode: (pricing.coupon ? pricing.coupon.code : null), orderNote: orderNote || null,
-          paymentMethod: 'cod',
-          orderStatus: 'placed',
-          paymentStatus: 'pending',
-          items: { 
-            create: pricing.orderItems.map(item => ({
-              name: item.name,
-              variant: item.variant,
-              brand: item.brand,
-              quantity: item.quantity,
-              price: item.price,
-              mrp: item.mrp,
-              productDiscount: item.productDiscount,
-              orderDiscount: item.orderDiscount,
-              taxableValue: item.taxableValue,
-              taxRate: item.gstRate,
-              gstAmount: item.gstAmount,
-              cgst: item.cgst,
-              sgst: item.sgst,
-              gst: item.gstAmount,
-              hsnCode: item.hsnCode,
-              total: item.total,
-              ...(item.productId ? { product: { connect: { id: item.productId } } } : {})
-            }))
-          }
-        },
-        include: { items: true, user: { select: { name: true, phone: true, email: true } } }
-      });
-
-      if (pricing.yogisPointsUsed > 0) {
-        await redeemPointsAtomic(userId, createdOrder.id, pricing.yogisPointsUsed, pricing.yogisPointsDiscount, tx);
-      }
-
-      await tx.cart.deleteMany({ where: { userId } });
-
-      return createdOrder;
-    });
+    if (neopaceReservationId) {
+      await commitNeopaceCoupon({ reservationId: neopaceReservationId, externalOrderId: String(order.id) });
+    }
 
     // Send Order Confirmed SMS outside DB transaction
     if (order.user && order.user.phone) {
@@ -309,7 +381,16 @@ router.post('/place', requireLogin, async (req, res) => {
       }
     }
 
-    res.json({ status: true, message: 'Order placed successfully', order, orderNumber: order.orderNumber });
+    // Emit NeoPace purchase event (non-blocking failure handling inside helper)
+    const issuedCoupons = await emitOrderCompleted(order.id);
+
+    res.json({
+      status: true,
+      message: 'Order placed successfully',
+      order: { ...order, issuedCoupons },
+      issuedCoupons,
+      orderNumber: order.orderNumber
+    });
   } catch (e) {
     console.error('Order placement error:', e);
     res.json({ status: false, message: e.message });
@@ -366,6 +447,17 @@ async function completePaidOrder(orderId, paymentId, details) {
       console.error('Failed to send order SMS:', err);
     }
   }
+
+  // Commit NeoPace XP-* coupon reservation if one was locked before payment
+  if (details && details.neopace_reservation_id) {
+    await commitNeopaceCoupon({
+      reservationId: details.neopace_reservation_id,
+      externalOrderId: String(order.id)
+    });
+  }
+
+  // Emit NeoPace purchase event (non-blocking failure handling inside helper)
+  await emitOrderCompleted(order.id);
 
   return order;
 }
@@ -542,7 +634,9 @@ router.get('/detail/:orderNumber', requireLogin, async (req, res) => {
       }
     }
 
-    res.json({ status: true, order: { ...order, pointsEarned } });
+    const issuedCoupons = await getIssuedCouponsForOrder(order.id);
+
+    res.json({ status: true, order: { ...order, pointsEarned, issuedCoupons } });
   } catch (e) {
     res.json({ status: false, message: e.message });
   }
@@ -676,6 +770,18 @@ router.post('/payment-failed', requireLogin, async (req, res) => {
       if (order.yogisPointsUsed > 0) {
         const { reverseOrderPoints } = require('../utils/yogisPoints');
         await reverseOrderPoints(order.id);
+      }
+
+      // Release NeoPace XP-* coupon reservation if one was held on this pending order
+      if (order.paymentDescription) {
+        try {
+          const desc = JSON.parse(order.paymentDescription);
+          if (desc?.neopace_reservation_id) {
+            await releaseNeopaceCoupon({ reservationId: desc.neopace_reservation_id });
+          }
+        } catch {
+          // Ignore non-JSON paymentDescription values
+        }
       }
     }
 

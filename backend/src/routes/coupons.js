@@ -121,12 +121,75 @@ router.get('/suggestions', async (req, res) => {
   }
 });
 
+const {
+  isNeopaceCouponCode,
+  validateNeopaceCoupon,
+  getUserNeopaceCoupons
+} = require('../utils/neopaceCouponClient');
+
+router.get('/neopace-user', async (req, res) => {
+  try {
+    if (!req.session || !req.session.userId) {
+      return res.json({ status: false, message: 'Please login to view coupons', coupons: [] });
+    }
+    const user = await prisma.user.findUnique({
+      where: { id: req.session.userId },
+      select: { phone: true }
+    });
+    const coupons = user?.phone ? await getUserNeopaceCoupons(user.phone) : [];
+    res.json({ status: true, coupons });
+  } catch (e) {
+    res.json({ status: false, message: e.message, coupons: [] });
+  }
+});
+
 router.post('/apply', async (req, res) => {
   try {
-    const { code, subtotal } = req.body;
+    const { code } = req.body;
 
     if (!req.session || !req.session.userId) {
       return res.json({ status: false, message: 'Please login to apply coupon' });
+    }
+
+    // Route XP-* codes to NeoPace Coupon Engine; keep native coupons unchanged
+    if (isNeopaceCouponCode(code)) {
+      const user = await prisma.user.findUnique({
+        where: { id: req.session.userId },
+        select: { phone: true }
+      });
+      const cartItems = await prisma.cart.findMany({
+        where: { userId: req.session.userId },
+        include: { product: { include: { category: true } }, variant: true }
+      });
+      if (!cartItems.length) {
+        return res.json({ status: false, message: 'Cart is empty' });
+      }
+      const normalizedCode = String(code).trim().toUpperCase();
+      const valRes = await validateNeopaceCoupon({
+        code: normalizedCode,
+        canonicalUserId: user?.phone || '',
+        hasNativeDiscount: false,
+        cartItems
+      });
+      if (!valRes.ok) {
+        return res.json({
+          status: false,
+          message: valRes.errorMessage || 'Coupon could not be applied'
+        });
+      }
+      const discountMinor = Number(valRes.data?.discountAmountMinor || 0);
+      const discountRupees = Math.round((discountMinor / 100) * 100) / 100;
+      return res.json({
+        status: true,
+        message: 'Coupon applied',
+        discount: discountRupees,
+        coupon: {
+          code: normalizedCode,
+          source: 'neopace',
+          discountAmountMinor: discountMinor,
+          remainingUses: valRes.data?.remainingUses
+        }
+      });
     }
 
     // Use the SAME pricing engine that order placement uses

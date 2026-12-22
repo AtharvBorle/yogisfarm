@@ -165,6 +165,7 @@ router.delete('/remove/:id', async (req, res) => {
 
 // Calculate totals (Backend Source of Truth)
 const { calculateOrderTotals } = require('../utils/pricing');
+const { isNeopaceCouponCode, validateNeopaceCoupon } = require('../utils/neopaceCouponClient');
 
 router.post('/calculate', async (req, res) => {
   try {
@@ -180,6 +181,39 @@ router.post('/calculate', async (req, res) => {
       type = 'sessionId';
     } else {
       return res.json({ status: false, message: 'No session or user found' });
+    }
+
+    if (isNeopaceCouponCode(couponCode) && type === 'userId') {
+      const pricing = await calculateOrderTotals(identifier, type, 'NONE', Boolean(useYogisPoints));
+      const user = await prisma.user.findUnique({ where: { id: identifier }, select: { phone: true } });
+      const cartItems = await prisma.cart.findMany({
+        where: { userId: identifier },
+        include: { product: { include: { category: true } }, variant: true }
+      });
+      const normalizedCode = String(couponCode).trim().toUpperCase();
+      const valRes = await validateNeopaceCoupon({
+        code: normalizedCode,
+        canonicalUserId: user?.phone || '',
+        hasNativeDiscount: false,
+        cartItems
+      });
+      if (valRes.ok) {
+        const discountMinor = Number(valRes.data?.discountAmountMinor || 0);
+        const discountRupees = Math.round((discountMinor / 100) * 100) / 100;
+        pricing.discountAmount = Math.round((pricing.discountAmount + discountRupees) * 100) / 100;
+        pricing.total = Math.max(0, Math.round((pricing.total - discountRupees) * 100) / 100);
+        pricing.grandTotal = pricing.total;
+        pricing.discountType = pricing.yogisPointsDiscount > 0 ? 'COUPON_AND_POINTS' : 'NEOPACE_COUPON';
+        pricing.coupon = {
+          code: normalizedCode,
+          source: 'neopace',
+          discountAmountMinor: discountMinor,
+          remainingUses: valRes.data?.remainingUses
+        };
+      } else {
+        pricing.couponError = valRes.errorMessage || 'Coupon could not be applied';
+      }
+      return res.json({ status: true, pricing });
     }
 
     const pricing = await calculateOrderTotals(identifier, type, couponCode || null, Boolean(useYogisPoints));

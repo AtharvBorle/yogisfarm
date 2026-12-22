@@ -691,6 +691,8 @@ router.post('/products', requireAdmin, upload.single('image'), async (req, res) 
       },
       include: { category: true, brand: true, tax: true, hsn: true, variants: true, images: true }
     });
+    const { syncProductToNeopace } = require('../utils/neopaceCouponClient');
+    syncProductToNeopace(product).catch((err) => console.error('[NeoPace] Create sync error:', err.message || err));
     await logAdminAction(req.session.adminId, 'Created Product', `Name: ${name}`);
     cache.delStartWith('products:');
     res.json({ status: true, message: 'Product created', product });
@@ -800,6 +802,8 @@ router.put('/products/:id', requireAdmin, upload.single('image'), async (req, re
       });
     });
 
+    const { syncProductToNeopace } = require('../utils/neopaceCouponClient');
+    syncProductToNeopace(product.id).catch((err) => console.error('[NeoPace] Update sync error:', err.message || err));
     await logAdminAction(req.session.adminId, 'Updated Product', `Name: ${name}`);
     cache.delStartWith('products:');
     res.json({ status: true, message: 'Product updated', product });
@@ -823,7 +827,10 @@ router.patch('/products/:id/toggle', requireAdmin, async (req, res) => {
 });
 
 router.delete('/products/:id', requireAdmin, async (req, res) => {
-  await prisma.product.delete({ where: { id: parseInt(req.params.id) } });
+  const productId = parseInt(req.params.id);
+  await prisma.product.delete({ where: { id: productId } });
+  const { deleteProductFromNeopace } = require('../utils/neopaceCouponClient');
+  deleteProductFromNeopace(productId).catch((err) => console.error('[NeoPace] Delete sync error:', err.message || err));
   cache.delStartWith('products:');
   res.json({ status: true, message: 'Product deleted' });
 });
