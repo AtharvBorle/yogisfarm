@@ -73,6 +73,96 @@ app.use((req, res, next) => {
   next();
 });
 
+// Dynamic XML Sitemap (styled via /sitemap.xsl, home priority 1.0000, others 0.8000)
+app.get('/sitemap.xml', async (req, res) => {
+  const CANONICAL_BASE = (process.env.CANONICAL_BASE_URL || process.env.FRONTEND_URL || 'https://yogisfarms.com').replace(/\/+$/, '');
+  const escapeXml = (str) => String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+
+  try {
+    const [products, blogs] = await Promise.all([
+      prisma.product.findMany({
+        where: { status: 'active' },
+        select: { slug: true, updatedAt: true },
+        orderBy: { id: 'asc' }
+      }),
+      prisma.blogPost.findMany({
+        where: { status: 'active' },
+        select: { slug: true, updatedAt: true },
+        orderBy: { createdAt: 'desc' }
+      })
+    ]);
+
+    const seen = new Set();
+    const entries = [];
+    const addEntry = (pathStr, priority, lastmod = null) => {
+      const loc = pathStr === '/' ? `${CANONICAL_BASE}/` : `${CANONICAL_BASE}${pathStr}`;
+      if (seen.has(loc)) return;
+      seen.add(loc);
+      entries.push({ loc, priority, lastmod });
+    };
+
+    const nowIso = new Date().toISOString();
+
+    // Core pages
+    addEntry('/', '1.0000', nowIso);
+    addEntry('/about-us', '0.8000');
+    addEntry('/contact-us', '0.8000');
+
+    // Product pages
+    for (const p of products) {
+      if (p.slug) {
+        addEntry(`/product/${encodeURIComponent(p.slug)}`, '0.8000', p.updatedAt ? new Date(p.updatedAt).toISOString() : null);
+      }
+    }
+
+    // Important pages
+    addEntry('/shipping', '0.8000');
+    addEntry('/return-policy', '0.8000');
+    addEntry('/terms', '0.8000');
+
+    // Blog listing & active blog articles
+    addEntry('/blogs', '0.8000');
+    for (const b of blogs) {
+      if (b.slug) {
+        addEntry(`/blogs/${encodeURIComponent(b.slug)}`, '0.8000', b.updatedAt ? new Date(b.updatedAt).toISOString() : null);
+      }
+    }
+
+    const xmlLines = [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<?xml-stylesheet type="text/xsl" href="/sitemap.xsl"?>',
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+    ];
+    for (const entry of entries) {
+      xmlLines.push('  <url>');
+      xmlLines.push(`    <loc>${escapeXml(entry.loc)}</loc>`);
+      if (entry.lastmod) {
+        xmlLines.push(`    <lastmod>${escapeXml(entry.lastmod)}</lastmod>`);
+      }
+      xmlLines.push(`    <priority>${entry.priority}</priority>`);
+      xmlLines.push('  </url>');
+    }
+    xmlLines.push('</urlset>');
+
+    res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=300');
+    res.send(xmlLines.join('\n'));
+  } catch (err) {
+    console.error('Error generating dynamic sitemap.xml:', err);
+    const fallbackPath = path.join(__dirname, '../../frontend/dist/sitemap.xml');
+    if (require('fs').existsSync(fallbackPath)) {
+      res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+      return res.sendFile(fallbackPath);
+    }
+    res.status(500).send('Unable to generate sitemap');
+  }
+});
+
 // Static files
 app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads')));
 app.use(express.static(path.join(__dirname, '../../frontend/dist'), { index: false }));
