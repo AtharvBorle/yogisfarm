@@ -98,11 +98,23 @@ const Shop = () => {
     };
 
     let pageTitle = 'Shop';
-    if(category) {
-        const catObj = categories.find(c => c.slug === category);
-        if(catObj) pageTitle = catObj.name;
-    } else if(keyword) {
+    const currentCategory = categories.find(c => c.slug === category);
+    if (category) {
+        if (currentCategory) pageTitle = currentCategory.name;
+    } else if (keyword) {
         pageTitle = `Search: ${keyword}`;
+    }
+
+    const catSlugLower = (category || '').toLowerCase();
+    let shopHeading = 'Shop Organically Produced Products in Pune';
+    if (keyword) {
+        shopHeading = `Search: ${keyword}`;
+    } else if (catSlugLower === 'buy-stone-ground-atta-in-pune' || catSlugLower.includes('atta') || catSlugLower.includes('aata')) {
+        shopHeading = 'Buy Stone Ground Atta in Pune';
+    } else if (catSlugLower === 'lakdi-ghana-wood-pressed-oil-in-pune' || catSlugLower.includes('oil')) {
+        shopHeading = 'Lakdi Ghana Wood Pressed Oil in Pune';
+    } else if (currentCategory?.name) {
+        shopHeading = currentCategory.name;
     }
 
     return (
@@ -137,6 +149,9 @@ const Shop = () => {
 
                         {/* Product Grid */}
                         <div className="col-lg-4-5" style={{ paddingRight: '50px' }}>
+                            <h1 className="global-heading-style" style={{ color: '#0A6738', fontFamily: 'Poppins, sans-serif', fontWeight: 700, margin: '0 0 20px 0' }}>
+                                {shopHeading}
+                            </h1>
                             {(() => {
                                 const currentCategoryObj = categories.find(c => c.slug === category);
                                 let childCategoriesToDisplay = [];
@@ -479,9 +494,9 @@ const Shop = () => {
 
                 {/* Selected Category Header & Sort button */}
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 20px 15px 20px' }}>
-                    <h4 style={{ fontSize: '18px', fontWeight: 700, color: '#0A6738', margin: 0, fontFamily: 'Poppins, sans-serif' }}>
-                        {pageTitle}
-                    </h4>
+                    <h1 style={{ fontSize: '18px', fontWeight: 700, color: '#0A6738', margin: 0, fontFamily: 'Poppins, sans-serif', lineHeight: '1.25' }}>
+                        {shopHeading}
+                    </h1>
                     <div style={{ position: 'relative' }}>
                         <button
                             onClick={() => setIsMobileSortOpen(!isMobileSortOpen)}
