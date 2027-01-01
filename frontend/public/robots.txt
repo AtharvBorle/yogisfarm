@@ -1,6 +1,151 @@
+# ==========================================================
+# YOGI'S FARMS - ROBOTS.TXT
+# Website: https://yogisfarms.com/
+# Purpose: Search discovery and AI crawler access
+#
+# IMPORTANT:
+# - This file gives crawl instructions; it does not secure pages.
+# - Protect private areas with authentication and server permissions.
+# - Confirm the sitemap URL below before publishing.
+# ==========================================================
+
+
+# ----------------------------------------------------------
+# 1. DEFAULT POLICY
+# Public website content is available for crawling.
+# ----------------------------------------------------------
 User-agent: *
 Allow: /
 
-Disallow: /cgi-bin/
 
+# ----------------------------------------------------------
+# 2. GOOGLE SEARCH AND GOOGLE VERTICAL CRAWLERS
+# Supports Google Search, Images, Video and News discovery.
+# ----------------------------------------------------------
+User-agent: Googlebot
+Allow: /
+
+User-agent: Googlebot-Image
+Allow: /
+
+User-agent: Googlebot-Video
+Allow: /
+
+User-agent: Googlebot-News
+Allow: /
+
+User-agent: Storebot-Google
+Allow: /
+
+
+# ----------------------------------------------------------
+# 3. GOOGLE AI CONTROLS
+# Google-Extended is a product token, not a separate crawler.
+# Allowing it permits eligible use for Google's generative AI
+# products as described in Google's current documentation.
+# ----------------------------------------------------------
+User-agent: Google-Extended
+Allow: /
+
+
+# ----------------------------------------------------------
+# 4. MICROSOFT / BING / COPILOT DISCOVERY
+# Bingbot supports Bing search and related Microsoft discovery.
+# ----------------------------------------------------------
+User-agent: bingbot
+Allow: /
+
+User-agent: BingPreview
+Allow: /
+
+
+# ----------------------------------------------------------
+# 5. OTHER GENERAL SEARCH ENGINES
+# ----------------------------------------------------------
+User-agent: DuckDuckBot
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: Slurp
+Allow: /
+
+User-agent: YandexBot
+Allow: /
+
+User-agent: Baiduspider
+Allow: /
+
+
+# ----------------------------------------------------------
+# 6. OPENAI / CHATGPT
+# OAI-SearchBot: ChatGPT Search discovery.
+# GPTBot: OpenAI model-training crawler.
+# ChatGPT-User: user-initiated page retrieval; robots rules may
+# not govern every user-initiated fetch.
+# ----------------------------------------------------------
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+
+# ----------------------------------------------------------
+# 7. PERPLEXITY
+# PerplexityBot: search discovery.
+# Perplexity-User: user-initiated page retrieval.
+# ----------------------------------------------------------
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Perplexity-User
+Allow: /
+
+
+# ----------------------------------------------------------
+# 8. ANTHROPIC / CLAUDE
+# Claude-SearchBot: search discovery.
+# ClaudeBot: model-training crawler.
+# Claude-User: user-initiated page retrieval.
+# ----------------------------------------------------------
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+
+# ----------------------------------------------------------
+# 9. OTHER AI / ASSISTANT / KNOWLEDGE CRAWLERS
+# ----------------------------------------------------------
+User-agent: Amazonbot
+Allow: /
+
+User-agent: Meta-ExternalAgent
+Allow: /
+
+User-agent: cohere-ai
+Allow: /
+
+User-agent: YouBot
+Allow: /
+
+User-agent: CCBot
+Allow: /
+
+
+# ----------------------------------------------------------
+# 10. SITEMAP
+# ----------------------------------------------------------
 Sitemap: https://yogisfarms.com/sitemap.xml
