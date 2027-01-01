@@ -1,0 +1,119 @@
+urlset {
+  display: block;
+  max-width: 1180px;
+  margin: 32px auto;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.06);
+  border: 1px solid #e5ece8;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: #253d4e;
+  overflow: hidden;
+  counter-reset: row-num;
+}
+
+urlset::before {
+  display: block;
+  content: "XML Sitemap — Yogi's Farms\A\A sitemaps.org/schemas/sitemap/0.9  •  <loc>  •  <lastmod>  •  <priority>";
+  white-space: pre-wrap;
+  padding: 26px 32px 20px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #4f6659;
+  background: linear-gradient(180deg, #f2ffd6 0%, #ffffff 100%);
+  border-bottom: 1px solid #e5ece8;
+  font-weight: 500;
+}
+
+urlset::after {
+  display: block;
+  content: "Yogi's Farms Dynamic XML Sitemap";
+  text-align: center;
+  padding: 16px 24px;
+  font-size: 12px;
+  color: #7c8b82;
+  background: #f8fbf9;
+}
+
+url {
+  display: grid;
+  grid-template-columns: 46px minmax(260px, 1fr) 230px 100px;
+  gap: 14px;
+  align-items: center;
+  padding: 12px 24px;
+  border-bottom: 1px solid #f0f4f1;
+  font-size: 13.5px;
+  counter-increment: row-num;
+}
+
+url:nth-of-type(even) {
+  background: #fbfdfb;
+}
+
+url:hover {
+  background: #f2ffd6;
+}
+
+url::before {
+  content: counter(row-num);
+  color: #8c9a92;
+  text-align: right;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+loc {
+  display: block;
+  color: #0a6738;
+  font-weight: 500;
+  word-break: break-all;
+}
+
+lastmod {
+  display: inline-block;
+  justify-self: start;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: #f1f5f3;
+  border: 1px solid #e0e8e3;
+  color: #344054;
+  white-space: nowrap;
+}
+
+priority {
+  display: inline-block;
+  justify-self: start;
+  grid-column: 4;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: #e6f6ec;
+  border: 1px solid #b7e1c6;
+  color: #046938;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  urlset {
+    margin: 12px;
+  }
+  urlset::before {
+    padding: 18px 16px;
+  }
+  url {
+    grid-template-columns: 32px 1fr;
+    gap: 8px;
+    padding: 10px 14px;
+    font-size: 12.5px;
+  }
+  lastmod {
+    display: none;
+  }
+  priority {
+    grid-column: 2;
+  }
+}

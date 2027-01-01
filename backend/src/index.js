@@ -135,7 +135,7 @@ app.get('/sitemap.xml', async (req, res) => {
 
     const xmlLines = [
       '<?xml version="1.0" encoding="UTF-8"?>',
-      '<?xml-stylesheet type="text/xsl" href="/sitemap.xsl"?>',
+      '<?xml-stylesheet type="text/css" href="/sitemap.css"?>',
       '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
     ];
     for (const entry of entries) {
