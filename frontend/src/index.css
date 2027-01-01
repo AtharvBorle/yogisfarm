@@ -290,29 +290,11 @@ code {
 /* Global responsive heading styles */
 .global-heading-style {
   font-size: 25px !important;
-  letter-spacing: normal !important;
-  line-height: 1.2 !important;
-}
-
-h1.global-heading-style {
-  font-size: 25px !important;
-  letter-spacing: normal !important;
-  line-height: 1.2 !important;
-  margin-top: 0 !important;
 }
 
 @media (max-width: 767px) {
-  .global-heading-style,
-  h1.global-heading-style {
+  .global-heading-style {
     font-size: 16px !important;
-  }
-
-  h1.why-choose-title,
-  .why-choose-title {
-    font-size: 14px !important;
-    margin-top: 0 !important;
-    margin-bottom: 15px !important;
-    font-weight: 600 !important;
   }
 
   /* Reduce horizontal and vertical gaps between product cards in 2-column grids */

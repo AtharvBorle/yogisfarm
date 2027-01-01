@@ -207,3 +207,18 @@ h1, h2, h3, h4, h5, h6, .title {
   text-indent: -9999px !important;
 }
 
+/* Keep SEO h1 section headings styled identically to previous h3 headings */
+h1.global-heading-style,
+h1.why-choose-title {
+  font-size: 32px !important;
+  line-height: 1.2 !important;
+  margin-top: 0 !important;
+}
+
+.section-title h1.global-heading-style {
+  font-size: 32px !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  margin: 0 !important;
+}
+
