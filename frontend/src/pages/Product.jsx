@@ -227,7 +227,7 @@ const Product = () => {
 
     const breadcrumbItems = [];
     if(product.category) {
-        breadcrumbItems.push({ label: product.category.name, link: `/shop?category=${product.category.slug}` });
+        breadcrumbItems.push({ label: product.category.name, link: `/shop/${product.category.slug}` });
     }
     breadcrumbItems.push({ label: product.name });
 

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
+import { useSearchParams, useParams, useNavigate, Link } from 'react-router-dom';
 import api, { getAssetUrl } from '../api';
 import ProductCard from '../components/ProductCard';
 import { ProductCardSkeleton } from '../components/Skeletons';
@@ -17,6 +17,8 @@ const sortLabels = {
 const Shop = () => {
     useSEO('shop');
     const [searchParams, setSearchParams] = useSearchParams();
+    const { categorySlug } = useParams();
+    const navigate = useNavigate();
     const [products, setProducts] = useState([]);
     const [categories, setCategories] = useState([]);
     const [totalProducts, setTotalProducts] = useState(0);
@@ -26,11 +28,31 @@ const Shop = () => {
     const [mobileSearchVal, setMobileSearchVal] = useState('');
     const [isLoading, setIsLoading] = useState(true);
     
-    const category = searchParams.get('category') || '';
+    const queryCategory = searchParams.get('category') || '';
+    const category = categorySlug || queryCategory;
     const brand = searchParams.get('brand') || '';
     const keyword = searchParams.get('keyword') || '';
     const sort = searchParams.get('sort') || '';
     const page = parseInt(searchParams.get('page') || '1');
+
+    // Redirect legacy /shop?category=slug URLs to clean /shop/slug URLs
+    useEffect(() => {
+        if (!categorySlug && queryCategory) {
+            const nextParams = new URLSearchParams(searchParams);
+            nextParams.delete('category');
+            const qs = nextParams.toString();
+            navigate(`/shop/${queryCategory}${qs ? `?${qs}` : ''}`, { replace: true });
+        }
+    }, [categorySlug, queryCategory, searchParams, navigate]);
+
+    const navigateToCategory = (slug) => {
+        const nextParams = new URLSearchParams(searchParams);
+        nextParams.delete('category');
+        nextParams.set('page', '1');
+        const qs = nextParams.toString();
+        const target = slug ? `/shop/${slug}` : '/shop';
+        navigate(`${target}${qs ? `?${qs}` : ''}`);
+    };
 
     useEffect(() => {
         api.get('/categories').then(res => {
@@ -102,7 +124,7 @@ const Shop = () => {
                                     </li>
                                     {categories.filter(c => !c.parentId).map(cat => (
                                         <li key={cat.id}>
-                                            <Link className={category === cat.slug ? 'active' : ''} to={`/shop?category=${cat.slug}`} style={{ display: 'flex', alignItems: 'center', width: '100%' }}>
+                                            <Link className={category === cat.slug ? 'active' : ''} to={`/shop/${cat.slug}`} style={{ display: 'flex', alignItems: 'center', width: '100%' }}>
                                                 <img src={getAssetUrl(cat.image)} alt="" style={{width:'30px', height:'30px', marginRight:'8px'}} />
                                                 {cat.name}
                                                 <span className="count" style={{ marginLeft: 'auto', backgroundColor: '#046938', color: '#fff', borderRadius: '50%', width: '24px', height: '24px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px' }}>{cat._count?.products || 0}</span>
@@ -133,7 +155,7 @@ const Shop = () => {
                                             <div className="row">
                                                 {childCategoriesToDisplay.map(child => (
                                                     <div key={child.id} className="col-lg-3 col-md-4 col-6 col-sm-6 mb-20">
-                                                        <Link to={`/shop?category=${child.slug}`} style={{
+                                                        <Link to={`/shop/${child.slug}`} style={{
                                                             display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
                                                             padding: '15px', borderRadius: '10px', background: category === child.slug ? '#e8f5e9' : '#fff',
                                                             border: `1px solid ${category === child.slug ? '#046938' : '#e6e6e6'}`,
@@ -338,11 +360,7 @@ const Shop = () => {
                 <div className="scroll-container" style={{ display: 'flex', gap: '15px', overflowX: 'auto', padding: '0 20px 15px 20px', WebkitOverflowScrolling: 'touch' }}>
                     {/* All Products Card */}
                     <div
-                        onClick={() => {
-                            searchParams.delete('category');
-                            searchParams.set('page', '1');
-                            setSearchParams(searchParams);
-                        }}
+                        onClick={() => navigateToCategory('')}
                         style={{ flexShrink: 0, textAlign: 'center', cursor: 'pointer', width: '75px' }}
                     >
                         <div style={{
@@ -381,11 +399,7 @@ const Shop = () => {
                         return (
                             <div
                                 key={cat.id}
-                                onClick={() => {
-                                    searchParams.set('category', cat.slug);
-                                    searchParams.set('page', '1');
-                                    setSearchParams(searchParams);
-                                }}
+                                onClick={() => navigateToCategory(cat.slug)}
                                 style={{ flexShrink: 0, textAlign: 'center', cursor: 'pointer', width: '75px' }}
                             >
                                 <div style={{
@@ -438,11 +452,7 @@ const Shop = () => {
                                     return (
                                         <button
                                             key={child.id}
-                                            onClick={() => {
-                                                searchParams.set('category', child.slug);
-                                                searchParams.set('page', '1');
-                                                setSearchParams(searchParams);
-                                            }}
+                                            onClick={() => navigateToCategory(child.slug)}
                                             style={{
                                                 padding: '6px 14px',
                                                 borderRadius: '20px',

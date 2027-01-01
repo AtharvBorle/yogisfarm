@@ -82,7 +82,7 @@ const Deals = () => {
     const getSliderLink = (slider) => {
         if (!slider.linkType || slider.linkType === 'none') return '#';
         if (slider.linkType === 'url') return slider.link || '#';
-        if (slider.linkType === 'category') return `/shop?category=${slider.link}`;
+        if (slider.linkType === 'category') return `/shop/${slider.link}`;
         if (slider.linkType === 'brand') return `/shop?brand=${slider.link}`;
         if (slider.linkType === 'product') return `/product/${slider.link}`;
         return slider.link || '#';

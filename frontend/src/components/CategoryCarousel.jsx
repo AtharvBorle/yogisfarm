@@ -113,7 +113,7 @@ const CategoryCarousel = ({ categories }) => {
                         <figure 
                             key={cat.id}
                             className="category-item"
-                            onClick={() => navigate(String(cat.id).startsWith('fallback') ? '#' : `/shop?category=${cat.slug}`)}
+                            onClick={() => navigate(String(cat.id).startsWith('fallback') ? '#' : `/shop/${cat.slug}`)}
                         >
                             <div style={{
                                 width: '112px',

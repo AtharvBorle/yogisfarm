@@ -357,7 +357,7 @@ const Home = () => {
     const getSliderLink = (slider) => {
         if (!slider.linkType || slider.linkType === 'none') return '#';
         if (slider.linkType === 'url') return slider.link || '#';
-        if (slider.linkType === 'category') return `/shop?category=${slider.link}`;
+        if (slider.linkType === 'category') return `/shop/${slider.link}`;
         if (slider.linkType === 'brand') return `/shop?brand=${slider.link}`;
         if (slider.linkType === 'product') return `/product/${slider.link}`;
         return slider.link || '#';
@@ -809,7 +809,7 @@ const Home = () => {
                                     <figure
                                         className="img-hover-scale overflow-hidden text-center d-flex flex-column align-items-center"
                                         style={{ cursor: 'pointer', gap: '10px' }}
-                                        onClick={() => navigate(`/shop?category=${cat.slug}`)}
+                                        onClick={() => navigate(`/shop/${cat.slug}`)}
                                     >
                                         <div className="end" style={{ display: 'inline-block' }}>
                                             <img src={getAssetUrl(cat.image)} alt={cat.name} style={{ width: '100px', height: '100px', borderRadius: '50%', objectFit: 'cover', border: '1px solid #F9F9F9' }} />
@@ -836,7 +836,7 @@ const Home = () => {
                 <section className="section-padding pb-5">
                     <div style={{ maxWidth: 'var(--yf-container-max)', margin: '0 auto', padding: '0 var(--yf-container-pad)' }}>
                         <div className="section-title" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '30px', flexWrap: 'wrap', gap: '15px' }}>
-                            <h3 className="global-heading-style" style={{ color: '#0A6738', fontFamily: 'Poppins, sans-serif', fontWeight: 600, lineHeight: '22px', margin: 0 }}>Popular Products</h3>
+                            <h1 className="global-heading-style" style={{ color: '#0A6738', fontFamily: 'Poppins, sans-serif', fontWeight: 600, lineHeight: '22px', margin: 0 }}>Popular Organic Products</h1>
 
                             {/* Search field in section header */}
                             <div ref={popularSearchRef} style={{ position: 'relative', width: isMobile ? '100%' : '200px' }}>
@@ -1010,7 +1010,7 @@ const Home = () => {
                         <div style={{ maxWidth: 'var(--yf-container-max)', margin: '0 auto', padding: '0 var(--yf-container-pad)' }}>
                             <div className="section-title" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                 <h3 style={{ fontStyle: 'italic', color: '#0A6738', fontFamily: 'Poppins, sans-serif', fontWeight: 600 }}>{section.name}</h3>
-                                <Link to={`/shop?category=${section.category?.slug}`} style={{ color: '#0A6738', fontSize: '14px', fontWeight: '600', fontFamily: 'Poppins, sans-serif' }}>View All <ArrowRight size={16} /></Link>
+                                <Link to={`/shop/${section.category?.slug}`} style={{ color: '#0A6738', fontSize: '14px', fontWeight: '600', fontFamily: 'Poppins, sans-serif' }}>View All <ArrowRight size={16} /></Link>
                             </div>
                             <div className="row product-grid-4">
                                 {products.map(product => (
@@ -1452,14 +1452,16 @@ const Home = () => {
 
             {/* 12. Why Families Choose Section */}
             <WhyChooseSection
-                heading="Why Families Choose Yogi’s Farms"
+                heading="Buy Organic Products Online in Pune, India from Yogi's Farms"
+                headingTag="h1"
+                showBanner={false}
                 leftParagraphs={[
-                    'Discover the goodness of traditional food practices, thoughtfully brought into modern kitchens. We offer Lakdi Ghana Oil in Pune, along with cold pressed oils and a diverse range of traditionally processed stone-ground flours, including Stone Ground Whole Wheat Atta, Whole Besan Atta, Bajra Atta, Whole Khapli Wheat Atta, and Jowar Atta. Each product is prepared with attention to traditional processing methods and the everyday cooking needs of modern Indian families.'
+                    "Discover organic products for modern kitchens and everyday living. At Yogi's Farms, buy organic products online in Pune, India, and explore organic food products, natural groceries and traditional food essentials, including wood-pressed oils, stone-ground flours and wholesome staples. Our collection brings quality and tradition together, helping families find organic natural products for their homes with convenient online shopping for everyday cooking needs."
                 ]}
                 rightHeading={null}
                 rightParagraphs={[
-                    "At Yogi's Farms, we believe that good food begins with thoughtful choices. Our approach is inspired by traditional food preparation practices that have been part of Indian kitchens for generations.",
-                    'We pay attention to the details behind the food essentials we offer, from ingredient sourcing to processing and product information. Our collection includes traditional Lakdi Ghana Groundnut Oil and Sunflower Oil, alongside a variety of stone-ground flours such as Whole Wheat Atta, Whole Besan Atta, Bajra Atta, Whole Khapli Wheat Atta, and Jowar Atta. Our aim is to make it easier for families to choose everyday kitchen essentials with confidence.'
+                    "At Yogi's Farms, we make it easier to buy organic products online in Pune, India. Our approach brings together thoughtful food choices and traditional practices that have been valued in Indian kitchens for generations.",
+                    'We pay attention to the details behind the organic food products we offer, from ingredient sourcing to processing and product information. Our collection brings together a variety of traditional cooking oils, stone-ground flours and everyday food essentials. We focus on helping families discover quality products for their kitchens while making everyday food choices easier and more convenient.'
                 ]}
             />
 

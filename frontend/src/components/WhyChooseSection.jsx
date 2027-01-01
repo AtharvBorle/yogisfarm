@@ -67,6 +67,8 @@ const DEFAULT_RIGHT_PARAGRAPHS = [
 
 const WhyChooseSection = ({
     heading = 'Why Families Choose Yogi’s Farms',
+    headingTag: HeadingTag = 'h3',
+    showBanner = true,
     sectionStyle = { paddingTop: '40px', paddingBottom: '0px' },
     leftParagraphs = DEFAULT_LEFT_PARAGRAPHS,
     rightHeading = DEFAULT_RIGHT_HEADING,
@@ -75,23 +77,25 @@ const WhyChooseSection = ({
     return (
         <section className="section-padding" style={sectionStyle}>
             <div style={{ maxWidth: 'var(--yf-container-max)', margin: '0 auto', padding: '0 var(--yf-container-pad)' }}>
-                <h3
+                <HeadingTag
                     className="why-choose-title global-heading-style"
                     style={{ color: '#0A6738', fontFamily: 'Poppins, sans-serif', fontWeight: 700, marginBottom: '30px' }}
                 >
                     {heading}
-                </h3>
+                </HeadingTag>
 
-                <div
-                    className="why-choose-banner"
-                    style={{ position: 'relative', width: '100%', borderRadius: '15px', overflow: 'hidden', marginBottom: '40px' }}
-                >
-                    <img
-                        src={grainBanner}
-                        alt="Yogi's Farms Grain Banner"
-                        style={{ width: '100%', height: 'auto', display: 'block' }}
-                    />
-                </div>
+                {showBanner && (
+                    <div
+                        className="why-choose-banner"
+                        style={{ position: 'relative', width: '100%', borderRadius: '15px', overflow: 'hidden', marginBottom: '40px' }}
+                    >
+                        <img
+                            src={grainBanner}
+                            alt="Yogi's Farms Grain Banner"
+                            style={{ width: '100%', height: 'auto', display: 'block' }}
+                        />
+                    </div>
+                )}
 
                 <div className="row" style={{ marginBottom: '50px' }}>
                     <div className="col-md-5">
