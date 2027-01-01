@@ -79,7 +79,7 @@ const WhyChooseSection = ({
             <div style={{ maxWidth: 'var(--yf-container-max)', margin: '0 auto', padding: '0 var(--yf-container-pad)' }}>
                 <HeadingTag
                     className="why-choose-title global-heading-style"
-                    style={{ color: '#0A6738', fontFamily: 'Poppins, sans-serif', fontWeight: 700, marginBottom: '30px' }}
+                    style={{ color: '#0A6738', fontFamily: 'Poppins, sans-serif', fontWeight: 700, margin: '0 0 30px 0' }}
                 >
                     {heading}
                 </HeadingTag>
