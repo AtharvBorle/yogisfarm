@@ -1,0 +1,653 @@
+{
+  "/about-us": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "AboutPage",
+        "@id": "https://yogisfarms.com/about-us#webpage",
+        "url": "https://yogisfarms.com/about-us",
+        "name": "About Yogi's Farms | Our Story & Values",
+        "description": "Discover the story behind Yogi's Farms, a Pune-based brand built on traditional values, quality, authenticity and a commitment to better food choices.",
+        "isPartOf": {
+          "@id": "https://yogisfarms.com/#website"
+        },
+        "about": {
+          "@id": "https://yogisfarms.com/#organization"
+        },
+        "publisher": {
+          "@id": "https://yogisfarms.com/#organization"
+        },
+        "inLanguage": "en-IN",
+        "breadcrumb": {
+          "@id": "https://yogisfarms.com/about-us#breadcrumb"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://yogisfarms.com/about-us#breadcrumb",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://yogisfarms.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "About Us",
+            "item": "https://yogisfarms.com/about-us"
+          }
+        ]
+      }
+    ]
+  },
+  "/contact-us": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "ContactPage",
+        "@id": "https://yogisfarms.com/contact-us#webpage",
+        "url": "https://yogisfarms.com/contact-us",
+        "name": "Contact Yogi's Farms | Get in Touch",
+        "description": "Get in touch with Yogi's Farms for customer support, general enquiries, feedback or assistance. Contact our team in Pune, Maharashtra.",
+        "isPartOf": {
+          "@id": "https://yogisfarms.com/#website"
+        },
+        "about": {
+          "@id": "https://yogisfarms.com/#organization"
+        },
+        "mainEntity": {
+          "@id": "https://yogisfarms.com/#organization"
+        },
+        "publisher": {
+          "@id": "https://yogisfarms.com/#organization"
+        },
+        "inLanguage": "en-IN",
+        "breadcrumb": {
+          "@id": "https://yogisfarms.com/contact-us#breadcrumb"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://yogisfarms.com/contact-us#breadcrumb",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://yogisfarms.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Contact Us",
+            "item": "https://yogisfarms.com/contact-us"
+          }
+        ]
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://yogisfarms.com/#organization",
+        "name": "Yogi's Farms",
+        "url": "https://yogisfarms.com/",
+        "email": "info@yogisfarms.com",
+        "telephone": "+91-7030911999",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "S.No 18, Saikrupa Bunglow, Sudarshan Park Society, Ingale Nagar, Warje",
+          "addressLocality": "Pune",
+          "addressRegion": "Maharashtra",
+          "postalCode": "411058",
+          "addressCountry": "IN"
+        },
+        "contactPoint": {
+          "@type": "ContactPoint",
+          "contactType": "customer support",
+          "telephone": "+91-7030911999",
+          "email": "info@yogisfarms.com",
+          "areaServed": "IN",
+          "availableLanguage": "en"
+        }
+      }
+    ]
+  },
+  "/blogs": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": "https://yogisfarms.com/blogs#webpage",
+        "url": "https://yogisfarms.com/blogs",
+        "name": "Our Blogs | Yogi's Farms",
+        "description": "Explore Yogi's Farms blogs featuring guides, comparisons and useful information about traditional grains, flour varieties, food ingredients and everyday cooking.",
+        "isPartOf": {
+          "@id": "https://yogisfarms.com/#website"
+        },
+        "about": {
+          "@id": "https://yogisfarms.com/#organization"
+        },
+        "publisher": {
+          "@id": "https://yogisfarms.com/#organization"
+        },
+        "mainEntity": {
+          "@id": "https://yogisfarms.com/blogs#blog"
+        },
+        "breadcrumb": {
+          "@id": "https://yogisfarms.com/blogs#breadcrumb"
+        },
+        "inLanguage": "en-IN"
+      },
+      {
+        "@type": "Blog",
+        "@id": "https://yogisfarms.com/blogs#blog",
+        "name": "Yogi's Farms Blog",
+        "url": "https://yogisfarms.com/blogs",
+        "description": "Articles and informative guides from Yogi's Farms covering traditional grains, flour varieties, food ingredients and cooking.",
+        "publisher": {
+          "@id": "https://yogisfarms.com/#organization"
+        },
+        "inLanguage": "en-IN"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://yogisfarms.com/blogs#breadcrumb",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://yogisfarms.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Blogs",
+            "item": "https://yogisfarms.com/blogs"
+          }
+        ]
+      }
+    ]
+  },
+  "/shop": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": "https://yogisfarms.com/shop#webpage",
+        "url": "https://yogisfarms.com/shop",
+        "name": "Buy Pure Naturally Processed Products in Pune | Yogi's Farms",
+        "description": "Shop naturally processed products in Pune from Yogi's Farms. Explore our collection, discover quality food essentials and order online with ease.",
+        "isPartOf": {
+          "@id": "https://yogisfarms.com/#website"
+        },
+        "about": {
+          "@id": "https://yogisfarms.com/#organization"
+        },
+        "publisher": {
+          "@id": "https://yogisfarms.com/#organization"
+        },
+        "mainEntity": {
+          "@id": "https://yogisfarms.com/shop#itemlist"
+        },
+        "breadcrumb": {
+          "@id": "https://yogisfarms.com/shop#breadcrumb"
+        },
+        "inLanguage": "en-IN"
+      },
+      {
+        "@type": "ItemList",
+        "@id": "https://yogisfarms.com/shop#itemlist",
+        "name": "Yogi's Farms Shop Collection",
+        "numberOfItems": 7,
+        "itemListOrder": "https://schema.org/ItemListOrderAscending",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Stone Ground Whole Besan Atta",
+            "url": "https://yogisfarms.com/product/stone-ground-whole-gram-flour-besan"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Stone Ground Bajra Atta",
+            "url": "https://yogisfarms.com/product/stone-ground-whole-bajra-atta"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Stone Ground Whole Khapli Wheat Atta",
+            "url": "https://yogisfarms.com/product/stone-ground-whole-khapli-wheat-atta-1"
+          },
+          {
+            "@type": "ListItem",
+            "position": 4,
+            "name": "Stone Ground Jowar Atta",
+            "url": "https://yogisfarms.com/product/stone-ground-whole-jowar-atta"
+          },
+          {
+            "@type": "ListItem",
+            "position": 5,
+            "name": "Stone Ground Whole Wheat Atta",
+            "url": "https://yogisfarms.com/product/stone-ground-wheat-chakki-atta"
+          },
+          {
+            "@type": "ListItem",
+            "position": 6,
+            "name": "Lakdi Ghana Sunflower Oil",
+            "url": "https://yogisfarms.com/product/lakdi-ghana-sunflower-oil"
+          },
+          {
+            "@type": "ListItem",
+            "position": 7,
+            "name": "Lakdi Ghana Groundnut Oil",
+            "url": "https://yogisfarms.com/product/lakdi-ghana-groundnut-oil"
+          }
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://yogisfarms.com/shop#breadcrumb",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://yogisfarms.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Shop",
+            "item": "https://yogisfarms.com/shop"
+          }
+        ]
+      }
+    ]
+  },
+  "/product/stone-ground-whole-bajra-atta": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Product",
+        "@id": "https://yogisfarms.com/product/stone-ground-whole-bajra-atta#product",
+        "name": "Stone Ground Bajra Atta | Premium Pearl Millet Flour",
+        "description": "Yogi's Farms Stone Ground Bajra Atta is made from pearl millet grains using a traditional stone-based grinding process. Suitable for preparing traditional bhakri, rotis and other homemade millet-based recipes.",
+        "url": "https://yogisfarms.com/product/stone-ground-whole-bajra-atta",
+        "brand": {
+          "@type": "Brand",
+          "name": "Yogi's Farms"
+        },
+        "category": "Bajra Atta",
+        "image": "https://yogisfarms.com/uploads/1795598305858-Yogi_s_Farms_Bajra_Atta_Packaging.png",
+        "offers": {
+          "@type": "Offer",
+          "url": "https://yogisfarms.com/product/stone-ground-whole-bajra-atta",
+          "priceCurrency": "INR",
+          "price": "150.00",
+          "availability": "https://schema.org/InStock",
+          "itemCondition": "https://schema.org/NewCondition",
+          "seller": {
+            "@id": "https://yogisfarms.com/#organization"
+          }
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://yogisfarms.com/product/stone-ground-whole-bajra-atta#breadcrumb",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://yogisfarms.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Aata",
+            "item": "https://yogisfarms.com/shop/buy-stone-ground-atta-in-pune"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Stone Ground Bajra Atta",
+            "item": "https://yogisfarms.com/product/stone-ground-whole-bajra-atta"
+          }
+        ]
+      }
+    ]
+  },
+  "/product/stone-ground-whole-gram-flour-besan": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Product",
+        "@id": "https://yogisfarms.com/product/stone-ground-whole-gram-flour-besan#product",
+        "name": "Stone Ground Whole Besan Atta | Stone Ground Gram Flour",
+        "description": "Yogi's Farms Stone Ground Besan Atta is made from chana (gram) using a traditional stone-based grinding process. Also known as gram flour or chickpea flour, it is suitable for preparing pakoras, chilla, kadhi, dhokla, bhajiyas and other traditional Indian recipes.",
+        "url": "https://yogisfarms.com/product/stone-ground-whole-gram-flour-besan",
+        "brand": {
+          "@type": "Brand",
+          "name": "Yogi's Farms"
+        },
+        "category": "Besan Atta",
+        "image": "https://yogisfarms.com/uploads/1795602548129-Yogi_s_Farms_Besan_Pouch_Package.png",
+        "offers": {
+          "@type": "Offer",
+          "url": "https://yogisfarms.com/product/stone-ground-whole-gram-flour-besan",
+          "priceCurrency": "INR",
+          "price": "115.00",
+          "availability": "https://schema.org/InStock",
+          "itemCondition": "https://schema.org/NewCondition",
+          "seller": {
+            "@id": "https://yogisfarms.com/#organization"
+          }
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://yogisfarms.com/product/stone-ground-whole-gram-flour-besan#breadcrumb",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://yogisfarms.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Aata",
+            "item": "https://yogisfarms.com/shop/buy-stone-ground-atta-in-pune"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Stone Ground Besan Atta",
+            "item": "https://yogisfarms.com/product/stone-ground-whole-gram-flour-besan"
+          }
+        ]
+      }
+    ]
+  },
+  "/product/lakdi-ghana-groundnut-oil": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Product",
+        "@id": "https://yogisfarms.com/product/lakdi-ghana-groundnut-oil#product",
+        "name": "Lakdi Ghana Groundnut Oil 1 Litre | Wood Pressed Peanut Oil",
+        "url": "https://yogisfarms.com/product/lakdi-ghana-groundnut-oil",
+        "description": "Yogi's Farms Lakdi Ghana Groundnut Oil is traditionally extracted from groundnuts using the wooden Lakdi Ghana method. This wood-pressed peanut oil is suitable for everyday cooking and traditional Indian recipes.",
+        "brand": {
+          "@type": "Brand",
+          "name": "Yogi's Farms"
+        },
+        "category": "Wood-Pressed Groundnut Oil",
+        "size": "1 Litre",
+        "aggregateRating": {
+          "@type": "AggregateRating",
+          "ratingValue": "5.0",
+          "reviewCount": "1"
+        },
+        "offers": {
+          "@type": "Offer",
+          "url": "https://yogisfarms.com/product/lakdi-ghana-groundnut-oil",
+          "priceCurrency": "INR",
+          "price": "469",
+          "seller": {
+            "@type": "Organization",
+            "@id": "https://yogisfarms.com/#organization",
+            "name": "Yogi's Farms"
+          }
+        },
+        "image": "https://yogisfarms.com/uploads/1796293796384-WhatsApp_Image_2026-12-03_at_3.33.23_PM.jpeg"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://yogisfarms.com/product/lakdi-ghana-groundnut-oil#breadcrumb",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://yogisfarms.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Oil",
+            "item": "https://yogisfarms.com/shop"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Lakdi Ghana Groundnut Oil",
+            "item": "https://yogisfarms.com/product/lakdi-ghana-groundnut-oil"
+          }
+        ]
+      }
+    ]
+  },
+  "/product/stone-ground-whole-jowar-atta": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Product",
+        "@id": "https://yogisfarms.com/product/stone-ground-whole-jowar-atta#product",
+        "name": "Stone Ground Jowar Atta | Sorghum Flour",
+        "description": "Yogi's Farms Stone Ground Jowar Atta is made from jowar, also known as sorghum. Prepared using a traditional stone-based grinding method, it is suitable for making bhakri, rotis and other homemade recipes.",
+        "url": "https://yogisfarms.com/product/stone-ground-whole-jowar-atta",
+        "brand": {
+          "@type": "Brand",
+          "name": "Yogi's Farms"
+        },
+        "category": "Jowar Atta",
+        "image": "https://yogisfarms.com/uploads/1795596154221-YOGI_S_FARMS_Jwar_Atta_Pouch.png",
+        "offers": {
+          "@type": "Offer",
+          "url": "https://yogisfarms.com/product/stone-ground-whole-jowar-atta",
+          "priceCurrency": "INR",
+          "price": "150.00",
+          "availability": "https://schema.org/InStock",
+          "itemCondition": "https://schema.org/NewCondition",
+          "seller": {
+            "@id": "https://yogisfarms.com/#organization"
+          }
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://yogisfarms.com/product/stone-ground-whole-jowar-atta#breadcrumb",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://yogisfarms.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Aata",
+            "item": "https://yogisfarms.com/shop/buy-stone-ground-atta-in-pune"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Stone Ground Jowar Atta",
+            "item": "https://yogisfarms.com/product/stone-ground-whole-jowar-atta"
+          }
+        ]
+      }
+    ]
+  },
+  "/product/stone-ground-whole-khapli-wheat-atta-1": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Product",
+        "@id": "https://yogisfarms.com/product/stone-ground-whole-khapli-wheat-atta-1#product",
+        "name": "Stone Ground Whole Khapli Wheat Atta | Stone Ground Emmer Wheat Flour",
+        "description": "Yogi's Farms Stone Ground Khapli Wheat Atta is made from Khapli wheat, an ancient wheat variety also known as Emmer Wheat. Prepared using a traditional stone-based grinding method, it is suitable for making homemade rotis, chapatis and parathas.",
+        "url": "https://yogisfarms.com/product/stone-ground-whole-khapli-wheat-atta-1",
+        "brand": {
+          "@type": "Brand",
+          "name": "Yogi's Farms"
+        },
+        "category": "Khapli Wheat Atta",
+        "image": "https://yogisfarms.com/uploads/1795596973804-Yogi_s_Farms_Khapli_Wheat_Atta_Pouch_1_.png",
+        "offers": {
+          "@type": "Offer",
+          "url": "https://yogisfarms.com/product/stone-ground-whole-khapli-wheat-atta-1",
+          "priceCurrency": "INR",
+          "price": "200.00",
+          "availability": "https://schema.org/InStock",
+          "itemCondition": "https://schema.org/NewCondition",
+          "seller": {
+            "@id": "https://yogisfarms.com/#organization"
+          }
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://yogisfarms.com/product/stone-ground-whole-khapli-wheat-atta-1#breadcrumb",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://yogisfarms.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Aata",
+            "item": "https://yogisfarms.com/shop/buy-stone-ground-atta-in-pune"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Stone Ground Khapli Wheat Atta",
+            "item": "https://yogisfarms.com/product/stone-ground-whole-khapli-wheat-atta-1"
+          }
+        ]
+      }
+    ]
+  },
+  "/product/lakdi-ghana-sunflower-oil": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Product",
+        "@id": "https://yogisfarms.com/product/lakdi-ghana-sunflower-oil#product",
+        "name": "Buy Lakdi Ghana Sunflower Oil in Pune | Wood-Pressed Sunflower Oil",
+        "url": "https://yogisfarms.com/product/lakdi-ghana-sunflower-oil",
+        "description": "Buy Lakdi Ghani Sunflower Oil online in Pune from Yogi's Farms. Traditionally wood pressed to retain the natural taste and goodness of sunflower seeds for everyday cooking.",
+        "brand": {
+          "@type": "Brand",
+          "name": "Yogi's Farms"
+        },
+        "category": "Wood-Pressed Sunflower Oil",
+        "size": "1 Litre",
+        "aggregateRating": {
+          "@type": "AggregateRating",
+          "ratingValue": "5.0",
+          "reviewCount": "2"
+        },
+        "offers": {
+          "@type": "Offer",
+          "url": "https://yogisfarms.com/product/lakdi-ghana-sunflower-oil",
+          "priceCurrency": "INR",
+          "price": "449",
+          "seller": {
+            "@type": "Organization",
+            "@id": "https://yogisfarms.com/#organization",
+            "name": "Yogi's Farms"
+          }
+        },
+        "image": "https://yogisfarms.com/uploads/1796293778603-WhatsApp_Image_2026-12-03_at_3.33.24_PM.jpeg"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://yogisfarms.com/product/lakdi-ghana-sunflower-oil#breadcrumb",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://yogisfarms.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Lakdi Ghana Sunflower Oil",
+            "item": "https://yogisfarms.com/product/lakdi-ghana-sunflower-oil"
+          }
+        ]
+      }
+    ]
+  },
+  "/product/stone-ground-wheat-chakki-atta": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Product",
+        "@id": "https://yogisfarms.com/product/stone-ground-wheat-chakki-atta#product",
+        "name": "Stone Ground Whole Wheat Atta",
+        "description": "Yogi's Farms Stone Ground Whole Wheat Atta is prepared from whole wheat grains using a traditional stone-based grinding process. Suitable for preparing rotis, chapatis, parathas and other homemade meals.",
+        "url": "https://yogisfarms.com/product/stone-ground-wheat-chakki-atta",
+        "brand": {
+          "@type": "Brand",
+          "name": "Yogi's Farms"
+        },
+        "category": "Whole Wheat Atta",
+        "offers": {
+          "@type": "Offer",
+          "url": "https://yogisfarms.com/product/stone-ground-wheat-chakki-atta",
+          "priceCurrency": "INR",
+          "price": "90.00",
+          "availability": "https://schema.org/InStock",
+          "itemCondition": "https://schema.org/NewCondition",
+          "seller": {
+            "@id": "https://yogisfarms.com/#organization"
+          }
+        },
+        "aggregateRating": {
+          "@type": "AggregateRating",
+          "ratingValue": "5.0",
+          "reviewCount": "3",
+          "bestRating": "5",
+          "worstRating": "1"
+        },
+        "image": "https://yogisfarms.com/uploads/1796293757326-WhatsApp_Image_2026-12-03_at_3.33.24_PM_1_.jpeg"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://yogisfarms.com/product/stone-ground-wheat-chakki-atta#breadcrumb",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://yogisfarms.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Aata",
+            "item": "https://yogisfarms.com/shop/buy-stone-ground-atta-in-pune"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Stone Ground Whole Wheat Atta",
+            "item": "https://yogisfarms.com/product/stone-ground-wheat-chakki-atta"
+          }
+        ]
+      }
+    ]
+  }
+}

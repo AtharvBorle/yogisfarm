@@ -6,6 +6,7 @@ const session = require('express-session');
 const morgan = require('morgan');
 const PrismaStore = require('./utils/sessionStore');
 const prisma = require('./db');
+const pageSchemas = require('./data/pageSchemas.json');
 const app = express();
 const PORT = process.env.PORT || 5000;
 
@@ -482,7 +483,19 @@ app.get('*', async (req, res) => {
       `<link rel="canonical" href="${cleanCanonical}" />`
     ].filter(Boolean);
 
+    // Inject page-specific JSON-LD Schema Markup (if defined for this route)
+    let schemaLookupPath = canonicalPath || cleanPath || '/';
+    if (schemaLookupPath === '/about') schemaLookupPath = '/about-us';
+    if (schemaLookupPath === '/contact') schemaLookupPath = '/contact-us';
+    if (schemaLookupPath === '/blog') schemaLookupPath = '/blogs';
+    const matchedSchema = pageSchemas[schemaLookupPath];
+    if (matchedSchema) {
+      const safeJsonLd = JSON.stringify(matchedSchema).replace(/<\/script>/gi, '<\\/script>');
+      tagLines.push(`<script type="application/ld+json">${safeJsonLd}</script>`);
+    }
+
     const seoTags = `\n    ${tagLines.join('\n    ')}`;
+    html = html.replace(/<script\s+type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>/gi, '');
     html = html.replace(/<head([^>]*)>/i, `<head$1>${seoTags}`);
 
     res.setHeader('Content-Type', 'text/html');
