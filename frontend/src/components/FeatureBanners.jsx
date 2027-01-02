@@ -317,9 +317,10 @@ export const PartnerLogos = () => {
     */
 };
 
-const FeatureBanners = ({ showTestimonialsOnMobile = true }) => {
+const FeatureBanners = ({ showTestimonialsOnMobile = true, showCorePillars = false }) => {
     return (
         <>
+            {showCorePillars && <CorePillars />}
             {showTestimonialsOnMobile ? (
                 <Testimonials />
             ) : (
@@ -327,7 +328,6 @@ const FeatureBanners = ({ showTestimonialsOnMobile = true }) => {
                     <Testimonials />
                 </div>
             )}
-            <CorePillars />
             <PartnerLogos />
         </>
     );

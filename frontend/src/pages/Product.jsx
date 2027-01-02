@@ -28,7 +28,7 @@ import {
     ChevronRight,
     ChevronDown
 } from 'lucide-react';
-import { CorePillars, Testimonials, PartnerLogos } from '../components/FeatureBanners';
+import { Testimonials, PartnerLogos } from '../components/FeatureBanners';
 import FloatingSidebar from '../components/FloatingSidebar';
 import { useSEO } from '../hooks/useSEO';
 import { useImageLightbox } from '../context/ImageLightboxContext';
@@ -702,12 +702,6 @@ const Product = () => {
                                         </ul>
                                     </div>
                                 )}
-
-                                {/* Additional Information Section (Core Pillars from Home) */}
-                                <div id="additional-info" className="mb-50">
-                                    <h3 style={{ color: '#0A6738', fontSize: '24px', fontWeight: '700', marginBottom: '30px', borderBottom: '2px solid #F2FFD6', paddingBottom: '10px', display: 'inline-block' }}>Additional Information</h3>
-                                    <CorePillars />
-                                </div>
 
                                 {/* Reviews Section */}
                                 <div id="reviews" className="mb-60" style={{ scrollMarginTop: '110px' }}>

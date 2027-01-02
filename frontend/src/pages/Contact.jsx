@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api';
-import { CorePillars, PartnerLogos } from '../components/FeatureBanners';
+import { PartnerLogos } from '../components/FeatureBanners';
 import FloatingSidebar from '../components/FloatingSidebar';
 import toast from 'react-hot-toast';
 import { Phone, Mail, MapPin } from 'lucide-react';
@@ -241,9 +241,6 @@ const Contact = () => {
                     </div>
                 </div>
             </div>
-
-            {/* Core Pillars */}
-            <CorePillars />
 
             {/* Partner Logos */}
             <PartnerLogos />

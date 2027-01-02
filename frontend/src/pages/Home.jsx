@@ -836,7 +836,7 @@ const Home = () => {
                 <section className="section-padding pb-5">
                     <div style={{ maxWidth: 'var(--yf-container-max)', margin: '0 auto', padding: '0 var(--yf-container-pad)' }}>
                         <div className="section-title" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '30px', flexWrap: 'wrap', gap: '15px' }}>
-                            <h1 className="global-heading-style" style={{ color: '#0A6738', fontFamily: 'Poppins, sans-serif', fontWeight: 600, lineHeight: '22px', margin: 0 }}>Popular Organic Products</h1>
+                            <h1 className="global-heading-style" style={{ color: '#0A6738', fontFamily: 'Poppins, sans-serif', fontWeight: 600, lineHeight: '22px', margin: 0 }}>Explore Premium Organic Products in Pune</h1>
 
                             {/* Search field in section header */}
                             <div ref={popularSearchRef} style={{ position: 'relative', width: isMobile ? '100%' : '200px' }}>
@@ -1465,8 +1465,8 @@ const Home = () => {
                 ]}
             />
 
-            {/* 10. Feature Banners (Perks) */}
-            <FeatureBanners />
+            {/* 10. Feature Banners (CorePillars above Testimonials — Home page only) */}
+            <FeatureBanners showCorePillars={true} />
 
             {/* Floating Sidebar attached to right edge */}
             <FloatingSidebar />

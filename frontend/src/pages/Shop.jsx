@@ -5,7 +5,7 @@ import ProductCard from '../components/ProductCard';
 import { ProductCardSkeleton } from '../components/Skeletons';
 import Breadcrumb from '../components/Breadcrumb';
 import FloatingSidebar from '../components/FloatingSidebar';
-import { CorePillars, PartnerLogos } from '../components/FeatureBanners';
+import { PartnerLogos } from '../components/FeatureBanners';
 import useSEO from '../hooks/useSEO';
 
 const sortLabels = {
@@ -106,13 +106,13 @@ const Shop = () => {
     }
 
     const catSlugLower = (category || '').toLowerCase();
-    let shopHeading = 'Shop Organically Produced Products in Pune';
+    let shopHeading = 'Buy Pure Naturally Processed Products in Pune';
     if (keyword) {
         shopHeading = `Search: ${keyword}`;
     } else if (catSlugLower === 'buy-stone-ground-atta-in-pune' || catSlugLower.includes('atta') || catSlugLower.includes('aata')) {
         shopHeading = 'Buy Stone Ground Atta in Pune';
     } else if (catSlugLower === 'lakdi-ghana-wood-pressed-oil-in-pune' || catSlugLower.includes('oil')) {
-        shopHeading = 'Lakdi Ghana Wood Pressed Oil in Pune';
+        shopHeading = 'Buy Lakdi Ghana Wood Pressed Oil in Pune';
     } else if (currentCategory?.name) {
         shopHeading = currentCategory.name;
     }
@@ -608,9 +608,6 @@ const Shop = () => {
                     </div>
                 )}
             </div>
-
-            {/* Core Pillars */}
-            <CorePillars />
 
             {/* Partner Logos */}
             <PartnerLogos />

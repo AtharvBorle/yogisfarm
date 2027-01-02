@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { CorePillars, PartnerLogos } from '../components/FeatureBanners';
+import { PartnerLogos } from '../components/FeatureBanners';
 import FloatingSidebar from '../components/FloatingSidebar';
 
 const Shipping = () => {
@@ -130,9 +130,6 @@ const Shipping = () => {
                     </div>
                 </div>
             </div>
-
-            {/* Core Pillars */}
-            <CorePillars />
 
             {/* Partner Logos */}
             <PartnerLogos />

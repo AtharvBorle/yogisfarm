@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import api, { getAssetUrl } from '../api';
 import ProductCard from '../components/ProductCard';
 import { ProductCardSkeleton, BestDealsSkeleton } from '../components/Skeletons';
-import { CorePillars, PartnerLogos } from '../components/FeatureBanners';
+import { PartnerLogos } from '../components/FeatureBanners';
 import FloatingSidebar from '../components/FloatingSidebar';
 import SliderComponent from 'react-slick';
 import { ChevronRight } from 'lucide-react';
@@ -288,7 +288,7 @@ const Deals = () => {
 
             <div className="page-content pt-50">
                 <div style={{ maxWidth: 'var(--yf-container-max)', margin: '0 auto', padding: '0 var(--yf-container-pad)' }}>
-                    <h3 className="global-heading-style" style={{ color: '#0A6738', fontFamily: 'Poppins, sans-serif', fontWeight: 700, marginBottom: '30px' }}>Best Deals</h3>
+                    <h1 className="global-heading-style" style={{ color: '#0A6738', fontFamily: 'Poppins, sans-serif', fontWeight: 700, margin: '0 0 30px 0' }}>Buy Kitchen Essentials at Best Prices</h1>
                 </div>
 
                 {/* Dynamic Best Deals sets from Admin, falling back to static imports */}
@@ -375,9 +375,6 @@ const Deals = () => {
 
                     </div>
                 </section>
-
-                {/* Core Pillars */}
-                <CorePillars />
 
                 {/* Partner Logos */}
                 <PartnerLogos />
