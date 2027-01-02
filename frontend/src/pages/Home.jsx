@@ -29,6 +29,46 @@ import cooking3 from '../assets/figma/image_find/Cooking_challange_3.png';
 import cooking4 from '../assets/figma/image_find/Cooking_challange_4.png';
 
 import WhyChooseSection from '../components/WhyChooseSection';
+import FaqSection from '../components/FaqSection';
+
+const HOME_FAQS = [
+    {
+        q: '1. Where can I buy organic food products in Pune?',
+        a: "You can explore food products at Yogi's Farms through our online store. Based in Kothrud, Pune, we offer a range of everyday food essentials with a focus on quality ingredients and traditional food practices."
+    },
+    {
+        q: '2. Where can I find premium organic products in Pune?',
+        a: "Yogi's Farms aims to bring quality food essentials to households in Pune. Explore our product collection online to discover products selected with a focus on quality, traditional practices and everyday kitchen needs."
+    },
+    {
+        q: "3. What types of natural food products are available at Yogi's Farms?",
+        a: "Yogi's Farms offers a range of everyday food essentials, including flours, cooking oils and other kitchen products. Explore our collection to find suitable options for your household."
+    },
+    {
+        q: "4. How does Yogi's Farms ensure the quality of its products?",
+        a: 'We focus on thoughtful sourcing, quality ingredients and careful preparation practices. Our aim is to bring dependable food essentials to everyday kitchens.'
+    },
+    {
+        q: "5. Does Yogi's Farms deliver products in Kothrud and other areas of Pune?",
+        a: "Yes, you can order through the Yogi's Farms online store and check delivery availability for your location during checkout."
+    },
+    {
+        q: '6. Where can I find organic products near me in Pune?',
+        a: "If you are looking for natural food essentials near Kothrud or elsewhere in Pune, you can explore the Yogi's Farms online collection and check product and delivery availability for your area."
+    },
+    {
+        q: "7. Why choose Yogi's Farms for everyday food essentials?",
+        a: "Yogi's Farms brings together traditional food values, thoughtful sourcing and a focus on quality. We aim to make better everyday food choices accessible to households in Pune and beyond."
+    },
+    {
+        q: "8. How can I order products online from Yogi's Farms?",
+        a: "Visit the Yogi's Farms website, browse the product collection, select the products you need and complete your purchase through the online store."
+    },
+    {
+        q: "9. Where is Yogi's Farms located in Pune?",
+        a: "Yogi's Farms is based at S.No. 18, Saikrupa Bunglow, Sudarshan Park Society, Ingale Nagar, Warje, Pune, Maharashtra 411058. We serve customers through our online store, with delivery availability depending on their location."
+    }
+];
 const ProductSmallCard = ({ product, isMobile }) => {
     const { openLightbox } = useImageLightbox();
 
@@ -1467,6 +1507,9 @@ const Home = () => {
 
             {/* 10. Feature Banners (CorePillars above Testimonials — Home page only) */}
             <FeatureBanners showCorePillars={true} />
+
+            {/* Home Page FAQ */}
+            <FaqSection heading="Frequently Asked Questions" faqs={HOME_FAQS} />
 
             {/* Floating Sidebar attached to right edge */}
             <FloatingSidebar />
