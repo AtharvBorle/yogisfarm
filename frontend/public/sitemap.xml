@@ -14,6 +14,18 @@
     <loc>https://yogisfarms.com/contact-us</loc>
     <priority>0.8000</priority>
   </url>
+  <url>
+    <loc>https://yogisfarms.com/shop</loc>
+    <priority>0.8000</priority>
+  </url>
+  <url>
+    <loc>https://yogisfarms.com/shop/buy-stone-ground-atta-in-pune</loc>
+    <priority>0.8000</priority>
+  </url>
+  <url>
+    <loc>https://yogisfarms.com/shop/lakdi-ghana-wood-pressed-oil-in-pune</loc>
+    <priority>0.8000</priority>
+  </url>
 
   <!-- Product Pages -->
   <url>

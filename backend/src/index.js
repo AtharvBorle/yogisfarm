@@ -112,6 +112,9 @@ app.get('/sitemap.xml', async (req, res) => {
     addEntry('/', '1.0000', nowIso);
     addEntry('/about-us', '0.8000');
     addEntry('/contact-us', '0.8000');
+    addEntry('/shop', '0.8000');
+    addEntry('/shop/buy-stone-ground-atta-in-pune', '0.8000');
+    addEntry('/shop/lakdi-ghana-wood-pressed-oil-in-pune', '0.8000');
 
     // Product pages
     for (const p of products) {
