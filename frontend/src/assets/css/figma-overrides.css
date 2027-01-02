@@ -210,15 +210,32 @@ h1, h2, h3, h4, h5, h6, .title {
 /* Keep SEO h1 section headings styled identically to previous h3 headings */
 h1.global-heading-style,
 h1.why-choose-title {
-  font-size: 32px !important;
-  line-height: 1.2 !important;
+  font-size: 25px !important;
+  font-weight: 600 !important;
+  line-height: 1.25 !important;
   margin-top: 0 !important;
 }
 
 .section-title h1.global-heading-style {
-  font-size: 32px !important;
-  font-weight: 700 !important;
-  line-height: 1.2 !important;
+  font-size: 25px !important;
+  font-weight: 600 !important;
+  line-height: 1.25 !important;
   margin: 0 !important;
+}
+
+@media (max-width: 767px) {
+  h1.global-heading-style,
+  .section-title h1.global-heading-style {
+    font-size: 16px !important;
+    font-weight: 600 !important;
+    line-height: 1.3 !important;
+  }
+
+  h1.why-choose-title {
+    font-size: 16px !important;
+    font-weight: 600 !important;
+    line-height: 1.3 !important;
+    margin-bottom: 15px !important;
+  }
 }
 
