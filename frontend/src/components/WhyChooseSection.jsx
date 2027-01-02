@@ -69,6 +69,7 @@ const WhyChooseSection = ({
     heading = 'Why Families Choose Yogi’s Farms',
     headingTag: HeadingTag = 'h3',
     showBanner = true,
+    showPillars = true,
     sectionStyle = { paddingTop: '40px', paddingBottom: '0px' },
     leftParagraphs = DEFAULT_LEFT_PARAGRAPHS,
     rightHeading = DEFAULT_RIGHT_HEADING,
@@ -142,6 +143,7 @@ const WhyChooseSection = ({
                     </div>
                 </div>
 
+                {showPillars && (
                 <div className="row text-start why-choose-points-grid flex-nowrap flex-md-wrap overflow-auto auto-scroll-container" style={{ paddingBottom: '0px' }}>
                     {PILLARS.map((item) => (
                         <div key={item.title} className="col-10 col-sm-6 col-md-4 mb-30" style={{ flexShrink: 0 }}>
@@ -162,6 +164,7 @@ const WhyChooseSection = ({
                         </div>
                     ))}
                 </div>
+                )}
             </div>
         </section>
     );

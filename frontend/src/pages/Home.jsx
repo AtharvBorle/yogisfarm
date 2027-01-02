@@ -1495,6 +1495,7 @@ const Home = () => {
                 heading="Buy Organic Products Online in Pune, India from Yogi's Farms"
                 headingTag="h1"
                 showBanner={false}
+                showPillars={false}
                 leftParagraphs={[
                     "Discover organic products for modern kitchens and everyday living. At Yogi's Farms, buy organic products online in Pune, India, and explore organic food products, natural groceries and traditional food essentials, including wood-pressed oils, stone-ground flours and wholesome staples. Our collection brings quality and tradition together, helping families find organic natural products for their homes with convenient online shopping for everyday cooking needs."
                 ]}
