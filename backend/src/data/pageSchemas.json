@@ -1,4 +1,49 @@
 {
+  "/": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://yogisfarms.com/#organization",
+        "name": "Yogi's Farms",
+        "url": "https://yogisfarms.com/",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://yogisfarms.com/assets/header_logo-DQ7ye4rv.svg"
+        }
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://yogisfarms.com/#website",
+        "url": "https://yogisfarms.com/",
+        "name": "Yogi's Farms",
+        "publisher": {
+          "@id": "https://yogisfarms.com/#organization"
+        },
+        "inLanguage": "en-IN"
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://yogisfarms.com/#webpage",
+        "url": "https://yogisfarms.com/",
+        "name": "Organic Food Products in Pune | Yogi's Farms",
+        "description": "Discover Yogi's Farms, explore our range of food products and browse our collection online in Pune.",
+        "isPartOf": {
+          "@id": "https://yogisfarms.com/#website"
+        },
+        "about": {
+          "@id": "https://yogisfarms.com/#organization"
+        },
+        "mainEntity": {
+          "@id": "https://yogisfarms.com/#organization"
+        },
+        "publisher": {
+          "@id": "https://yogisfarms.com/#organization"
+        },
+        "inLanguage": "en-IN"
+      }
+    ]
+  },
   "/about-us": {
     "@context": "https://schema.org",
     "@graph": [
