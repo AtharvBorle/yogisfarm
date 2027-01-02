@@ -99,7 +99,14 @@ export const useSEO = (seoData) => {
       }
       if (cancelled) return;
 
-      const secondaryKey = depKey === 'about' ? 'about-us' : (depKey === 'contact' ? 'contact-us' : '');
+      const secondaryKey =
+        depKey === 'about'
+          ? 'about-us'
+          : depKey === 'contact'
+            ? 'contact-us'
+            : depKey.startsWith('shop/')
+              ? 'shop'
+              : '';
       const pickCustom = (suffix) => {
         if (!settings || !depKey) return '';
         const primaryVal = settings[`seo_${depKey}_${suffix}`];

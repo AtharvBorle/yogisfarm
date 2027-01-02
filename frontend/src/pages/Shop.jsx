@@ -16,10 +16,10 @@ const sortLabels = {
 };
 
 const Shop = () => {
-    useSEO('shop');
     const [searchParams, setSearchParams] = useSearchParams();
     const { categorySlug } = useParams();
     const navigate = useNavigate();
+    useSEO(categorySlug ? `shop/${categorySlug}` : 'shop');
     const [products, setProducts] = useState([]);
     const [categories, setCategories] = useState([]);
     const [totalProducts, setTotalProducts] = useState(0);

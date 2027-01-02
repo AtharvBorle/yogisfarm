@@ -361,7 +361,7 @@ const Product = () => {
                                             <span style={{ color: '#0A6738', fontWeight: '600', fontSize: '14px' }}>Limited Time Offer!</span>
                                         </div>
 
-                                        <h2 className="title-detail" style={{ color: '#0A6738', fontSize: '32px', fontWeight: '600', textTransform: 'capitalize', marginBottom: '10px' }}>{product.name}</h2>
+                                        <h1 className="title-detail" style={{ color: '#0A6738', fontSize: '32px', fontWeight: '600', textTransform: 'capitalize', margin: '0 0 10px 0', lineHeight: '1.2' }}>{product.name}</h1>
                                         
                                         <div className="mb-20" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                                             <div style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', background: '#fff', border: '1px solid #E5E7EB', padding: '4px 12px', borderRadius: '20px' }}>

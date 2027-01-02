@@ -122,6 +122,8 @@ router.get('/seo', requireAdmin, async (req, res) => {
           pageType = 'blog';
         } else if (pageKey.startsWith('product/')) {
           pageType = 'product';
+        } else if (pageKey.startsWith('shop/')) {
+          pageType = 'category';
         }
 
         pagesMap[pageKey] = {

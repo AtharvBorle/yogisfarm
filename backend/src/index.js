@@ -278,8 +278,23 @@ app.get('*', async (req, res) => {
       } else if (cleanPath === '/contact-us' || cleanPath === '/contact') {
         seoKey = 'contact';
         secondarySeoKey = 'contact-us';
-      } else if (cleanPath === '/shop' || cleanPath.startsWith('/shop/')) {
+      } else if (cleanPath === '/shop') {
         seoKey = 'shop';
+      } else if (cleanPath.startsWith('/shop/')) {
+        const rawCatSlug = cleanPath.substring(6).replace(/\/+$/, '');
+        let catSlug = rawCatSlug;
+        try { catSlug = decodeURIComponent(rawCatSlug); } catch { /* ignore */ }
+        if (catSlug) {
+          seoKey = `shop/${catSlug}`;
+          secondarySeoKey = 'shop';
+          canonicalPath = `/shop/${catSlug}`;
+          const catRecord = await prisma.category.findUnique({ where: { slug: catSlug } });
+          if (catRecord?.name) {
+            fallbackTitle = `${catRecord.name} | YogisFarms`;
+          }
+        } else {
+          seoKey = 'shop';
+        }
       } else if (cleanPath === '/deals' || cleanPath.startsWith('/deals/')) {
         seoKey = 'deals';
         fallbackTitle = 'Hot Deals | YogisFarms';

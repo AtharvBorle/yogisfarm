@@ -49,6 +49,12 @@ const BlogAdminDashboard = () => {
   const [seoProductSearch, setSeoProductSearch] = useState('');
   const [isConfiguringSpecificProduct, setIsConfiguringSpecificProduct] = useState(false);
 
+  // Shop Category SEO States
+  const [shopCategories, setShopCategories] = useState([]);
+  const [shopCategoriesLoading, setShopCategoriesLoading] = useState(false);
+  const [seoCategorySearch, setSeoCategorySearch] = useState('');
+  const [isConfiguringSpecificCategory, setIsConfiguringSpecificCategory] = useState(false);
+
   // Manage SEO List view states
   const [seoView, setSeoView] = useState('list'); // 'list' or 'form'
   const [seoList, setSeoList] = useState([]);
@@ -1393,6 +1399,20 @@ const BlogAdminDashboard = () => {
     }
   };
 
+  const fetchShopCategories = async () => {
+    setShopCategoriesLoading(true);
+    try {
+      const res = await api.get('/categories');
+      if (res.data.status) {
+        setShopCategories(res.data.categories || []);
+      }
+    } catch (err) {
+      console.error('Failed to fetch shop categories', err);
+    } finally {
+      setShopCategoriesLoading(false);
+    }
+  };
+
   // SEO list fetch trigger
   useEffect(() => {
     if (activeTab === 'seo' && seoView === 'list') {
@@ -1416,6 +1436,9 @@ const BlogAdminDashboard = () => {
     if (activeTab === 'seo') {
       if (products.length === 0) {
         fetchProducts();
+      }
+      if (shopCategories.length === 0) {
+        fetchShopCategories();
       }
     }
   }, [activeTab]);
@@ -4253,6 +4276,7 @@ const BlogAdminDashboard = () => {
                     setSeoOgImage('');
                     setIsConfiguringSpecificBlog(false);
                     setIsConfiguringSpecificProduct(false);
+                    setIsConfiguringSpecificCategory(false);
                     setIsEditingSeo(false);
                     setSeoView('form');
                   }}
@@ -4446,6 +4470,7 @@ const BlogAdminDashboard = () => {
                           else if (item.page === 'wishlist') friendlyName = '/wishlist (Wishlist)';
                           else if (item.page.startsWith('blogs/')) friendlyName = `/blogs/${item.page.replace('blogs/', '')} (Blog Post)`;
                           else if (item.page.startsWith('product/')) friendlyName = `/product/${item.page.replace('product/', '')} (Product Page)`;
+                          else if (item.page.startsWith('shop/')) friendlyName = `/shop/${item.page.replace('shop/', '')} (Category Page)`;
 
                           let badgeBg = '#F2F4F7';
                           let badgeColor = '#344054';
@@ -4458,6 +4483,9 @@ const BlogAdminDashboard = () => {
                           } else if (item.type === 'product') {
                             badgeBg = '#FFFAEB';
                             badgeColor = '#B54708';
+                          } else if (item.type === 'category') {
+                            badgeBg = '#F4F3FF';
+                            badgeColor = '#5925DC';
                           }
 
                           return (
@@ -4500,11 +4528,20 @@ const BlogAdminDashboard = () => {
                                       setIsEditingSeo(true);
                                       if (item.page.startsWith('blogs/')) {
                                         setIsConfiguringSpecificBlog(true);
+                                        setIsConfiguringSpecificProduct(false);
+                                        setIsConfiguringSpecificCategory(false);
                                       } else if (item.page.startsWith('product/')) {
                                         setIsConfiguringSpecificProduct(true);
+                                        setIsConfiguringSpecificBlog(false);
+                                        setIsConfiguringSpecificCategory(false);
+                                      } else if (item.page.startsWith('shop/')) {
+                                        setIsConfiguringSpecificCategory(true);
+                                        setIsConfiguringSpecificBlog(false);
+                                        setIsConfiguringSpecificProduct(false);
                                       } else {
                                         setIsConfiguringSpecificBlog(false);
                                         setIsConfiguringSpecificProduct(false);
+                                        setIsConfiguringSpecificCategory(false);
                                       }
                                       setSeoView('form');
                                     }}
@@ -4658,6 +4695,7 @@ const BlogAdminDashboard = () => {
                       seoPage === 'wishlist' ? '/wishlist (Wishlist)' :
                       seoPage.startsWith('blogs/') ? `/blogs/${seoPage.replace('blogs/', '')} (Blog Post)` :
                       seoPage.startsWith('product/') ? `/product/${seoPage.replace('product/', '')} (Product Page)` :
+                      seoPage.startsWith('shop/') ? `/shop/${seoPage.replace('shop/', '')} (Category Page)` :
                       seoPage
                     }
                     style={{
@@ -4858,6 +4896,97 @@ const BlogAdminDashboard = () => {
                         </select>
                       </div>
                     </div>
+                  ) : (isConfiguringSpecificCategory || seoPage.startsWith('shop/')) ? (
+                    <div style={{
+                      backgroundColor: '#F9FAFB',
+                      padding: '16px',
+                      borderRadius: '8px',
+                      border: '1px solid #EAECF0',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '12px'
+                    }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <span style={{ fontSize: '14px', fontWeight: '600', color: '#344054' }}>
+                          Configuring SEO for: <span style={{ color: '#0A6738' }}>{
+                            seoPage.startsWith('shop/')
+                              ? (shopCategories.find(c => `shop/${c.slug}` === seoPage)?.name || seoPage.replace('shop/', ''))
+                              : 'Please choose a category below'
+                          }</span>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSeoPage('shop');
+                            setIsConfiguringSpecificCategory(false);
+                            setSeoCategorySearch('');
+                          }}
+                          style={{
+                            padding: '6px 12px',
+                            borderRadius: '6px',
+                            border: '1px solid #D0D5DD',
+                            backgroundColor: '#ffffff',
+                            color: '#344054',
+                            fontSize: '12px',
+                            fontWeight: '600',
+                            cursor: 'pointer'
+                          }}
+                        >
+                          Back to Shop Page
+                        </button>
+                      </div>
+
+                      <div style={{ display: 'flex', gap: '10px' }}>
+                        <input
+                          type="text"
+                          placeholder="Type to search categories..."
+                          value={seoCategorySearch}
+                          onChange={(e) => setSeoCategorySearch(e.target.value)}
+                          style={{
+                            flex: 1,
+                            height: '40px',
+                            padding: '0 12px',
+                            borderRadius: '6px',
+                            border: '1px solid #D0D5DD',
+                            fontSize: '14px',
+                            outline: 'none'
+                          }}
+                        />
+
+                        <select
+                          value={seoPage.startsWith('shop/') ? seoPage : ''}
+                          onChange={(e) => {
+                            if (e.target.value) {
+                              setSeoPage(e.target.value);
+                            }
+                          }}
+                          style={{
+                            flex: 1,
+                            height: '40px',
+                            padding: '0 12px',
+                            borderRadius: '6px',
+                            border: '1px solid #D0D5DD',
+                            fontSize: '14px',
+                            outline: 'none',
+                            backgroundColor: '#ffffff',
+                            cursor: 'pointer'
+                          }}
+                        >
+                          <option value="">{shopCategoriesLoading ? 'Loading categories...' : '-- Select Category --'}</option>
+                          {shopCategories && shopCategories
+                            .filter(c =>
+                              (c.name || '').toLowerCase().includes(seoCategorySearch.toLowerCase()) ||
+                              (c.slug || '').toLowerCase().includes(seoCategorySearch.toLowerCase())
+                            )
+                            .map(c => (
+                              <option key={c.id} value={`shop/${c.slug}`}>
+                                {c.name} (/shop/{c.slug})
+                              </option>
+                            ))
+                          }
+                        </select>
+                      </div>
+                    </div>
                   ) : (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                       <select
@@ -4866,6 +4995,7 @@ const BlogAdminDashboard = () => {
                           setSeoPage(e.target.value);
                           setIsConfiguringSpecificBlog(false);
                           setIsConfiguringSpecificProduct(false);
+                          setIsConfiguringSpecificCategory(false);
                         }}
                         style={{
                           width: '100%',
@@ -4920,33 +5050,62 @@ const BlogAdminDashboard = () => {
                       )}
 
                       {seoPage === 'shop' && (
-                        <button
-                          type="button"
-                          onClick={() => setIsConfiguringSpecificProduct(true)}
-                          style={{
-                            alignSelf: 'flex-start',
-                            height: '38px',
-                            padding: '0 16px',
-                            borderRadius: '8px',
-                            border: '1px solid #0A6738',
-                            backgroundColor: '#ffffff',
-                            color: '#0A6738',
-                            fontSize: '13px',
-                            fontWeight: '600',
-                            cursor: 'pointer',
-                            transition: 'all 0.2s'
-                          }}
-                          onMouseEnter={(e) => {
-                            e.target.style.backgroundColor = '#0A6738';
-                            e.target.style.color = '#ffffff';
-                          }}
-                          onMouseLeave={(e) => {
-                            e.target.style.backgroundColor = '#ffffff';
-                            e.target.style.color = '#0A6738';
-                          }}
-                        >
-                          Configure SEO for a Specific Product Page
-                        </button>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
+                          <button
+                            type="button"
+                            onClick={() => setIsConfiguringSpecificProduct(true)}
+                            style={{
+                              alignSelf: 'flex-start',
+                              height: '38px',
+                              padding: '0 16px',
+                              borderRadius: '8px',
+                              border: '1px solid #0A6738',
+                              backgroundColor: '#ffffff',
+                              color: '#0A6738',
+                              fontSize: '13px',
+                              fontWeight: '600',
+                              cursor: 'pointer',
+                              transition: 'all 0.2s'
+                            }}
+                            onMouseEnter={(e) => {
+                              e.target.style.backgroundColor = '#0A6738';
+                              e.target.style.color = '#ffffff';
+                            }}
+                            onMouseLeave={(e) => {
+                              e.target.style.backgroundColor = '#ffffff';
+                              e.target.style.color = '#0A6738';
+                            }}
+                          >
+                            Configure SEO for a Specific Product Page
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setIsConfiguringSpecificCategory(true)}
+                            style={{
+                              alignSelf: 'flex-start',
+                              height: '38px',
+                              padding: '0 16px',
+                              borderRadius: '8px',
+                              border: '1px solid #0A6738',
+                              backgroundColor: '#ffffff',
+                              color: '#0A6738',
+                              fontSize: '13px',
+                              fontWeight: '600',
+                              cursor: 'pointer',
+                              transition: 'all 0.2s'
+                            }}
+                            onMouseEnter={(e) => {
+                              e.target.style.backgroundColor = '#0A6738';
+                              e.target.style.color = '#ffffff';
+                            }}
+                            onMouseLeave={(e) => {
+                              e.target.style.backgroundColor = '#ffffff';
+                              e.target.style.color = '#0A6738';
+                            }}
+                          >
+                            Configure SEO for a Specific Category Page
+                          </button>
+                        </div>
                       )}
                     </div>
                   )
